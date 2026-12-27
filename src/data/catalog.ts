@@ -14,6 +14,8 @@ export const LANGUAGE_LABELS: Record<string, string> = {
   it: 'Italiano',
   fr: 'Français',
   la: 'Latín',
+  de: 'Deutsch',
+  ca: 'Català',
 };
 
 /**

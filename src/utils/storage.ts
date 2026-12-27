@@ -1,11 +1,17 @@
-import type { AlawiseRuleOptions, RagConfig, SavedBookEdit } from '../types/books';
+import type {
+  AlawiseRuleOptions,
+  RagConfig,
+  SavedBookEdit,
+  SourceEditionReview,
+} from '../types/books';
 import { DEFAULT_ALAWISE_RULES } from './alawiseEngine';
-import { DEFAULT_RAG_CONFIG } from './ragEngine';
+import { DEFAULT_RAG_CONFIG, filterIndexableSlugs } from './ragEngine';
 
 const EDITS_STORAGE_KEY = 'alawise_book_edits_v1';
 const RULES_STORAGE_KEY = 'alawise_rule_options_v2';
 const THEME_STORAGE_KEY = 'alawise_theme_v1';
 const RAG_CONFIG_STORAGE_KEY = 'alawise_rag_config_v1';
+const SOURCE_REVIEWS_STORAGE_KEY = 'alawise_source_reviews_v1';
 
 export function loadSavedBookEdits(): Record<string, SavedBookEdit> {
   try {
@@ -72,7 +78,7 @@ export function loadRagConfig(): RagConfig {
       ...DEFAULT_RAG_CONFIG,
       ...parsed,
       selectedSlugs: Array.isArray(parsed?.selectedSlugs)
-        ? parsed.selectedSlugs
+        ? filterIndexableSlugs(parsed.selectedSlugs)
         : DEFAULT_RAG_CONFIG.selectedSlugs,
     };
   } catch {
@@ -82,7 +88,32 @@ export function loadRagConfig(): RagConfig {
 
 export function saveRagConfig(config: RagConfig): void {
   try {
-    window.localStorage.setItem(RAG_CONFIG_STORAGE_KEY, JSON.stringify(config));
+    const safe: RagConfig = {
+      ...config,
+      selectedSlugs: filterIndexableSlugs(config.selectedSlugs),
+    };
+    window.localStorage.setItem(RAG_CONFIG_STORAGE_KEY, JSON.stringify(safe));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function loadSourceReviews(): Record<string, SourceEditionReview> {
+  try {
+    const raw = window.localStorage.getItem(SOURCE_REVIEWS_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object'
+      ? (parsed as Record<string, SourceEditionReview>)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveSourceReviews(reviews: Record<string, SourceEditionReview>): void {
+  try {
+    window.localStorage.setItem(SOURCE_REVIEWS_STORAGE_KEY, JSON.stringify(reviews));
   } catch {
     // Ignore storage errors
   }

@@ -90,61 +90,34 @@
     }
   },
   {
-    "slug": "de-imitatione-christi",
-    "wpId": 73,
-    "parentSlug": "kempis",
-    "title": "De imitatione Christi",
-    "originalTitle": "De imitatione Christi",
-    "author": "Thomas a Kempis",
-    "language": "la",
-    "sourceUrl": "https://www.alawise.es/kempis/de-imitatione-christi/",
-    "excerpt": "Tomás de Kempis. Liber Primus. Admonitiones ad Vitam spiritualem utiles. Cap. 1. De imitatione Christi et contemptu mundi omniumque eius vanitatum. Qui sequitur me non ambulat in tenebris dicit Dominus. Hæc sunt verba…",
+    "slug": "der-zauberlehrling",
+    "wpId": 9005,
+    "parentSlug": null,
+    "title": "Der Zauberlehrling (El aprendiz de brujo)",
+    "originalTitle": "Der Zauberlehrling (Musen-Almanach für das Jahr 1798)",
+    "author": "Johann Wolfgang von Goethe",
+    "language": "de",
+    "sourceUrl": "https://de.wikisource.org/wiki/Der_Zauberlehrling_(1798)",
+    "editionLabel": "Primera edición impresa (Musen-Almanach für das Jahr 1798, Tübingen) · Wikisource",
+    "rightsStatus": "verified_public_domain",
+    "licenseLabel": "Dominio público (1798)",
+    "excerpt": "Der Zauberlehrling. Hat der alte Hexenmeister, Sich doch einmal wegbegeben! Und nun sollen seine Geister Auch nach meinem Willen leben. Seine Wort und Werke Merkt ich, und den Brauch, Und mit Geistesstärke Thu ich Wunder…",
     "diagnostics": {
-      "rawHtmlBytes": 1119749,
-      "cleanTextBytes": 278407,
-      "removedResponsiveVoiceBloat": true,
+      "rawHtmlBytes": 2530,
+      "cleanTextBytes": 2446,
+      "removedResponsiveVoiceBloat": false,
       "recoveredHiddenTextarea": false,
       "fixedEncoding": false,
       "duplicatesRemoved": 0,
-      "paragraphCount": 611,
-      "wordCount": 41918,
+      "paragraphCount": 16,
+      "wordCount": 408,
       "titleTypoFixed": false
     },
     "auditBaseline": {
       "sabioCount": 0,
-      "cautelaCount": 1,
-      "multilingualSabioCount": 12,
-      "multilingualCautelaCount": 2,
-      "existingWiseCount": 0,
-      "existingAlawiseCount": 0
-    }
-  },
-  {
-    "slug": "dellarte-della-guerra",
-    "wpId": 90,
-    "parentSlug": "on-the-art-of-war",
-    "title": "Dell’arte della guerra",
-    "originalTitle": "Dell’arte della guerra",
-    "author": "Niccolò Machiavelli",
-    "language": "it",
-    "sourceUrl": "https://www.alawise.es/on-the-art-of-war/dellarte-della-guerra/",
-    "excerpt": "– Proemio di Niccolò Machiavegli, cittadino e segretario fiorentino sopr’al libro dell’arte della guerra a Lorenzo di Filippo Strozzi patrizio fiorentino. Hanno, Lorenzo, molti tenuto e tengono questa opinione: che e’ n…",
-    "diagnostics": {
-      "rawHtmlBytes": 1491419,
-      "cleanTextBytes": 372271,
-      "removedResponsiveVoiceBloat": true,
-      "recoveredHiddenTextarea": false,
-      "fixedEncoding": false,
-      "duplicatesRemoved": 0,
-      "paragraphCount": 399,
-      "wordCount": 61411,
-      "titleTypoFixed": false
-    },
-    "auditBaseline": {
-      "sabioCount": 1,
-      "cautelaCount": 10,
-      "multilingualSabioCount": 5,
-      "multilingualCautelaCount": 6,
+      "cautelaCount": 0,
+      "multilingualSabioCount": 0,
+      "multilingualCautelaCount": 0,
       "existingWiseCount": 0,
       "existingAlawiseCount": 0
     }
@@ -175,36 +148,6 @@
       "cautelaCount": 5,
       "multilingualSabioCount": 0,
       "multilingualCautelaCount": 0,
-      "existingWiseCount": 0,
-      "existingAlawiseCount": 0
-    }
-  },
-  {
-    "slug": "divina-commedia",
-    "wpId": 23,
-    "parentSlug": "divina-comedia",
-    "title": "Divina Commedia",
-    "originalTitle": "Divina Commedia",
-    "author": "Dante Alighieri",
-    "language": "it",
-    "sourceUrl": "https://www.alawise.es/divina-comedia/divina-commedia/",
-    "excerpt": "Inferno, Canto primo Incomincia la Comedia di Dante Alleghieri di Fiorenza, ne la quale tratta de le pene e punimenti de’ vizi e de’ meriti e premi de le virtù. Comincia il canto primo de la prima parte nel qual l’autto…",
-    "diagnostics": {
-      "rawHtmlBytes": 2565529,
-      "cleanTextBytes": 593436,
-      "removedResponsiveVoiceBloat": true,
-      "recoveredHiddenTextarea": false,
-      "fixedEncoding": false,
-      "duplicatesRemoved": 0,
-      "paragraphCount": 5011,
-      "wordCount": 105383,
-      "titleTypoFixed": false
-    },
-    "auditBaseline": {
-      "sabioCount": 1,
-      "cautelaCount": 0,
-      "multilingualSabioCount": 8,
-      "multilingualCautelaCount": 1,
       "existingWiseCount": 0,
       "existingAlawiseCount": 0
     }
@@ -390,6 +333,39 @@
     }
   },
   {
+    "slug": "fables-de-la-fontaine",
+    "wpId": 9001,
+    "parentSlug": null,
+    "title": "Fables de La Fontaine (Tome I)",
+    "originalTitle": "Fables de La Fontaine. Tome Premier (1668–1694)",
+    "author": "Jean de La Fontaine",
+    "language": "fr",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/17941",
+    "editionLabel": "Edición francesa histórica (1668–1694) · Project Gutenberg #17941",
+    "rightsStatus": "verified_public_domain",
+    "licenseLabel": "Dominio público (texto original francés, 1668–1694)",
+    "excerpt": "Jean de La Fontaine FABLES (1668 - 1694) Livre I Illustrations par Jean-Jacques Grandville Table des matières Préface A Monseigneur le Dauphin La Cigale et la Fourmi Le Corbeau et le Renard La grenouille qui veut se fair…",
+    "diagnostics": {
+      "rawHtmlBytes": 42671,
+      "cleanTextBytes": 42572,
+      "removedResponsiveVoiceBloat": false,
+      "recoveredHiddenTextarea": false,
+      "fixedEncoding": false,
+      "duplicatesRemoved": 0,
+      "paragraphCount": 111,
+      "wordCount": 6827,
+      "titleTypoFixed": false
+    },
+    "auditBaseline": {
+      "sabioCount": 0,
+      "cautelaCount": 0,
+      "multilingualSabioCount": 5,
+      "multilingualCautelaCount": 0,
+      "existingWiseCount": 0,
+      "existingAlawiseCount": 0
+    }
+  },
+  {
     "slug": "how-to-win-games-and-influence-destiny",
     "wpId": 54,
     "parentSlug": null,
@@ -415,36 +391,6 @@
       "cautelaCount": 0,
       "multilingualSabioCount": 0,
       "multilingualCautelaCount": 2,
-      "existingWiseCount": 0,
-      "existingAlawiseCount": 0
-    }
-  },
-  {
-    "slug": "how-to-win-games-and-influence-destiny-book-ii",
-    "wpId": 56,
-    "parentSlug": "how-to-win-games-and-influence-destiny",
-    "title": "How to win games and influence destiny Book II",
-    "originalTitle": "How to win games and influence destiny Book II",
-    "author": "Alawise Archive",
-    "language": "en",
-    "sourceUrl": "https://www.alawise.es/how-to-win-games-and-influence-destiny/how-to-win-games-and-influence-destiny-book-ii/",
-    "excerpt": "HOW TO WIN GAMES AND INFLUENCE DESTINY Whatever else the purpose of the universe, in human terms it spells “Grow up!» HOW TO WIN GAMES AND INFLUENCE DESTINY BOOK II CONTENTS Images 2 CHAPTER FOUR «The Conscious Univ…",
-    "diagnostics": {
-      "rawHtmlBytes": 85935,
-      "cleanTextBytes": 19185,
-      "removedResponsiveVoiceBloat": true,
-      "recoveredHiddenTextarea": false,
-      "fixedEncoding": false,
-      "duplicatesRemoved": 0,
-      "paragraphCount": 172,
-      "wordCount": 3244,
-      "titleTypoFixed": false
-    },
-    "auditBaseline": {
-      "sabioCount": 2,
-      "cautelaCount": 0,
-      "multilingualSabioCount": 0,
-      "multilingualCautelaCount": 1,
       "existingWiseCount": 0,
       "existingAlawiseCount": 0
     }
@@ -630,6 +576,39 @@
     }
   },
   {
+    "slug": "edipo-rey-oedipus-the-king",
+    "wpId": 9003,
+    "parentSlug": null,
+    "title": "Oedipus the King (Edipo Rey)",
+    "originalTitle": "Oedipus the King (F. Storr, 1912)",
+    "author": "Sófocles (trad. F. Storr, 1912)",
+    "language": "en",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/31",
+    "editionLabel": "Traducción histórica F. Storr (1912), primera obra de la trilogía · Project Gutenberg #31",
+    "rightsStatus": "verified_public_domain",
+    "licenseLabel": "Dominio público (traducción F. Storr, 1912)",
+    "excerpt": "OEDIPUS THE KING Translation by F. Storr, BA Formerly Scholar of Trinity College, Cambridge From the Loeb Library Edition Originally published by Harvard University Press, Cambridge, MA and William Heinemann Ltd, London…",
+    "diagnostics": {
+      "rawHtmlBytes": 72722,
+      "cleanTextBytes": 72674,
+      "removedResponsiveVoiceBloat": false,
+      "recoveredHiddenTextarea": false,
+      "fixedEncoding": false,
+      "duplicatesRemoved": 0,
+      "paragraphCount": 465,
+      "wordCount": 12871,
+      "titleTypoFixed": false
+    },
+    "auditBaseline": {
+      "sabioCount": 0,
+      "cautelaCount": 0,
+      "multilingualSabioCount": 9,
+      "multilingualCautelaCount": 0,
+      "existingWiseCount": 7,
+      "existingAlawiseCount": 0
+    }
+  },
+  {
     "slug": "on-the-art-of-war",
     "wpId": 88,
     "parentSlug": null,
@@ -690,32 +669,134 @@
     }
   },
   {
-    "slug": "the-book-of-changes",
-    "wpId": 58,
-    "parentSlug": "how-to-win-games-and-influence-destiny",
-    "title": "The Book of Changes",
-    "originalTitle": "The Book of Changes",
-    "author": "I Ching (Tradición Clásica)",
+    "slug": "silver-blaze",
+    "wpId": 9008,
+    "parentSlug": null,
+    "title": "Silver Blaze (The Memoirs of Sherlock Holmes)",
+    "originalTitle": "Silver Blaze (The Memoirs of Sherlock Holmes, 1894)",
+    "author": "Arthur Conan Doyle",
     "language": "en",
-    "sourceUrl": "https://www.alawise.es/how-to-win-games-and-influence-destiny/the-book-of-changes/",
-    "excerpt": "HOW TO WIN GAMES AND INFLUENCE DESTINY BOOK III THE BOOK OF CHANGES A Manual for the Gods of Aquarius. Translated and Adapted from Diverse Sources by Rick Strauss. H0MENAGE TO THE PREDECESSORS, REVERENCE TO THE TEACHE…",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/834",
+    "editionLabel": "The Memoirs of Sherlock Holmes (1894) · Project Gutenberg #834",
+    "rightsStatus": "verified_public_domain",
+    "licenseLabel": "Dominio público (1894)",
+    "excerpt": "I. Silver Blaze I am afraid, Watson, that I shall have to go,” said Holmes, as we sat down together to our breakfast one morning. “Go! Where to?” “To Dartmoor; to King’s Pyland.” I was not surprised. Indeed, my only wond…",
     "diagnostics": {
-      "rawHtmlBytes": 35001,
-      "cleanTextBytes": 14144,
+      "rawHtmlBytes": 53755,
+      "cleanTextBytes": 53755,
       "removedResponsiveVoiceBloat": false,
       "recoveredHiddenTextarea": false,
       "fixedEncoding": false,
       "duplicatesRemoved": 0,
-      "paragraphCount": 153,
-      "wordCount": 2382,
+      "paragraphCount": 232,
+      "wordCount": 9574,
       "titleTypoFixed": false
     },
     "auditBaseline": {
-      "sabioCount": 3,
+      "sabioCount": 0,
       "cautelaCount": 0,
-      "multilingualSabioCount": 1,
+      "multilingualSabioCount": 0,
+      "multilingualCautelaCount": 1,
+      "existingWiseCount": 0,
+      "existingAlawiseCount": 0
+    }
+  },
+  {
+    "slug": "aesop-fables",
+    "wpId": 9002,
+    "parentSlug": null,
+    "title": "The Aesop for Children (Fábulas)",
+    "originalTitle": "The Aesop for Children (1919)",
+    "author": "Esopo",
+    "language": "en",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/19994",
+    "editionLabel": "Edición histórica inglesa de 1919 (sin ilustraciones modernas) · Project Gutenberg #19994",
+    "rightsStatus": "verified_public_domain",
+    "licenseLabel": "Dominio público (texto edición 1919)",
+    "excerpt": "THE ÆSOP FOR CHILDREN The ÆSOP for CHILDREN WITH PICTURES BY MILO WINTER RAND MCNALLY & CO. CHICAGO _Copyright, 1919, by_ RAND MCNALLY & COMPANY A LIST OF THE FABLES PAGE The Wolf and the Kid 11 The Tortoise and the Duck…",
+    "diagnostics": {
+      "rawHtmlBytes": 141618,
+      "cleanTextBytes": 141511,
+      "removedResponsiveVoiceBloat": false,
+      "recoveredHiddenTextarea": false,
+      "fixedEncoding": false,
+      "duplicatesRemoved": 0,
+      "paragraphCount": 982,
+      "wordCount": 27290,
+      "titleTypoFixed": false
+    },
+    "auditBaseline": {
+      "sabioCount": 0,
+      "cautelaCount": 0,
+      "multilingualSabioCount": 10,
+      "multilingualCautelaCount": 2,
+      "existingWiseCount": 9,
+      "existingAlawiseCount": 0
+    }
+  },
+  {
+    "slug": "bremen-town-musicians",
+    "wpId": 9009,
+    "parentSlug": null,
+    "title": "The Bremen Town Musicians (Los músicos de Bremen)",
+    "originalTitle": "Bremen Town Musicians (Household Stories, trad. Lucy Crane, 1882)",
+    "author": "Hermanos Grimm (trad. Lucy Crane, 1882)",
+    "language": "en",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/19068",
+    "editionLabel": "Household Stories by the Brothers Grimm (Lucy Crane, 1882) · Project Gutenberg #19068",
+    "rightsStatus": "verified_public_domain",
+    "licenseLabel": "Dominio público (traducción Lucy Crane, 1882)",
+    "excerpt": "BREMEN TOWN MUSICIANS THERE was once an ass whose master had made him carry sacks to the mill for many a long year, but whose strength began at last to fail, so that each day as it came found him less capable of work. Th…",
+    "diagnostics": {
+      "rawHtmlBytes": 6487,
+      "cleanTextBytes": 6487,
+      "removedResponsiveVoiceBloat": false,
+      "recoveredHiddenTextarea": false,
+      "fixedEncoding": false,
+      "duplicatesRemoved": 0,
+      "paragraphCount": 23,
+      "wordCount": 1282,
+      "titleTypoFixed": false
+    },
+    "auditBaseline": {
+      "sabioCount": 0,
+      "cautelaCount": 0,
+      "multilingualSabioCount": 0,
       "multilingualCautelaCount": 0,
-      "existingWiseCount": 1,
+      "existingWiseCount": 0,
+      "existingAlawiseCount": 0
+    }
+  },
+  {
+    "slug": "the-emperors-new-clothes",
+    "wpId": 9006,
+    "parentSlug": null,
+    "title": "The Emperor's New Clothes (El traje nuevo del emperador)",
+    "originalTitle": "The Emperor's New Clothes (Andersen's Fairy Tales, trad. H. P. Paull, 1872)",
+    "author": "Hans Christian Andersen",
+    "language": "en",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/1597",
+    "editionLabel": "Traducción histórica inglesa H. P. Paull (1872) · Project Gutenberg #1597",
+    "rightsStatus": "verified_public_domain",
+    "licenseLabel": "Dominio público (traducción 1872)",
+    "excerpt": "THE EMPEROR'S NEW CLOTHES Many years ago, there was an Emperor, who was so excessively fond of new clothes, that he spent all his money in dress. He did not trouble himself in the least about his soldiers; nor did he car…",
+    "diagnostics": {
+      "rawHtmlBytes": 10646,
+      "cleanTextBytes": 10646,
+      "removedResponsiveVoiceBloat": false,
+      "recoveredHiddenTextarea": false,
+      "fixedEncoding": false,
+      "duplicatesRemoved": 0,
+      "paragraphCount": 32,
+      "wordCount": 1873,
+      "titleTypoFixed": false
+    },
+    "auditBaseline": {
+      "sabioCount": 0,
+      "cautelaCount": 0,
+      "multilingualSabioCount": 2,
+      "multilingualCautelaCount": 0,
+      "existingWiseCount": 2,
       "existingAlawiseCount": 0
     }
   },
@@ -750,36 +831,6 @@
     }
   },
   {
-    "slug": "the-masters-of-destiny",
-    "wpId": 60,
-    "parentSlug": "how-to-win-games-and-influence-destiny",
-    "title": "The Masters of Destiny",
-    "originalTitle": "The Masters of Destiny",
-    "author": "Alawise Archive",
-    "language": "en",
-    "sourceUrl": "https://www.alawise.es/how-to-win-games-and-influence-destiny/the-masters-of-destiny/",
-    "excerpt": "HOW TO WIN GAMES AND INFLENCE DESTINY BOOK IV The Masters of Destiny , Part one 1 HOMAGE TO THE TEACHERS The only road to freedom, health, happiness and prosperity is a lasting peace. Peace lasts only when man takes…",
-    "diagnostics": {
-      "rawHtmlBytes": 90615,
-      "cleanTextBytes": 37715,
-      "removedResponsiveVoiceBloat": false,
-      "recoveredHiddenTextarea": false,
-      "fixedEncoding": false,
-      "duplicatesRemoved": 0,
-      "paragraphCount": 345,
-      "wordCount": 6441,
-      "titleTypoFixed": false
-    },
-    "auditBaseline": {
-      "sabioCount": 10,
-      "cautelaCount": 0,
-      "multilingualSabioCount": 5,
-      "multilingualCautelaCount": 0,
-      "existingWiseCount": 5,
-      "existingAlawiseCount": 0
-    }
-  },
-  {
     "slug": "the-psychedelic-experience",
     "wpId": 107,
     "parentSlug": null,
@@ -806,6 +857,252 @@
       "multilingualSabioCount": 20,
       "multilingualCautelaCount": 16,
       "existingWiseCount": 8,
+      "existingAlawiseCount": 0
+    }
+  },
+  {
+    "slug": "the-purloined-letter",
+    "wpId": 9007,
+    "parentSlug": null,
+    "title": "The Purloined Letter (La carta robada)",
+    "originalTitle": "The Purloined Letter (Works of Edgar Allan Poe, Vol. 2)",
+    "author": "Edgar Allan Poe",
+    "language": "en",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/2148",
+    "editionLabel": "The Works of Edgar Allan Poe, Vol. 2 (1844/1903) · Project Gutenberg #2148",
+    "rightsStatus": "verified_public_domain",
+    "licenseLabel": "Dominio público (1844)",
+    "excerpt": "THE PURLOINED LETTER Nil sapientiæ odiosius acumine nimio.—_Seneca_. At Paris, just after dark one gusty evening in the autumn of 18-, I was enjoying the twofold luxury of meditation and a meerschaum, in company with my…",
+    "diagnostics": {
+      "rawHtmlBytes": 41530,
+      "cleanTextBytes": 41530,
+      "removedResponsiveVoiceBloat": false,
+      "recoveredHiddenTextarea": false,
+      "fixedEncoding": false,
+      "duplicatesRemoved": 0,
+      "paragraphCount": 126,
+      "wordCount": 6974,
+      "titleTypoFixed": false
+    },
+    "auditBaseline": {
+      "sabioCount": 0,
+      "cautelaCount": 0,
+      "multilingualSabioCount": 1,
+      "multilingualCautelaCount": 1,
+      "existingWiseCount": 1,
+      "existingAlawiseCount": 0
+    }
+  },
+  {
+    "slug": "through-the-looking-glass",
+    "wpId": 9004,
+    "parentSlug": null,
+    "title": "Through the Looking-Glass (A través del espejo)",
+    "originalTitle": "Through the Looking-Glass, and What Alice Found There (1871)",
+    "author": "Lewis Carroll",
+    "language": "en",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/12",
+    "editionLabel": "Edición original inglesa (1871) · Project Gutenberg #12",
+    "rightsStatus": "verified_public_domain",
+    "licenseLabel": "Dominio público (1871)",
+    "excerpt": "THROUGH THE LOOKING-GLASS And What Alice Found There By Lewis Carroll The Millennium Fulcrum Edition 1.7 DRAMATIS PERSONÆ. (_As arranged before commencement of game._) WHITE RED. PIECES. PAWNS. PAWNS. PIECES. Tweedledee.…",
+    "diagnostics": {
+      "rawHtmlBytes": 171333,
+      "cleanTextBytes": 171333,
+      "removedResponsiveVoiceBloat": false,
+      "recoveredHiddenTextarea": false,
+      "fixedEncoding": false,
+      "duplicatesRemoved": 0,
+      "paragraphCount": 985,
+      "wordCount": 29749,
+      "titleTypoFixed": false
+    },
+    "auditBaseline": {
+      "sabioCount": 0,
+      "cautelaCount": 0,
+      "multilingualSabioCount": 1,
+      "multilingualCautelaCount": 0,
+      "existingWiseCount": 1,
+      "existingAlawiseCount": 0
+    }
+  },
+  {
+    "slug": "de-imitatione-christi",
+    "wpId": 73,
+    "parentSlug": "kempis",
+    "title": "De imitatione Christi",
+    "originalTitle": "De imitatione Christi",
+    "author": "Thomas a Kempis",
+    "language": "la",
+    "sourceUrl": "https://www.alawise.es/kempis/de-imitatione-christi/",
+    "excerpt": "Tomás de Kempis. Liber Primus. Admonitiones ad Vitam spiritualem utiles. Cap. 1. De imitatione Christi et contemptu mundi omniumque eius vanitatum. Qui sequitur me non ambulat in tenebris dicit Dominus. Hæc sunt verba…",
+    "diagnostics": {
+      "rawHtmlBytes": 1119749,
+      "cleanTextBytes": 278407,
+      "removedResponsiveVoiceBloat": true,
+      "recoveredHiddenTextarea": false,
+      "fixedEncoding": false,
+      "duplicatesRemoved": 0,
+      "paragraphCount": 611,
+      "wordCount": 41918,
+      "titleTypoFixed": false
+    },
+    "auditBaseline": {
+      "sabioCount": 0,
+      "cautelaCount": 1,
+      "multilingualSabioCount": 12,
+      "multilingualCautelaCount": 2,
+      "existingWiseCount": 0,
+      "existingAlawiseCount": 0
+    }
+  },
+  {
+    "slug": "dellarte-della-guerra",
+    "wpId": 90,
+    "parentSlug": "on-the-art-of-war",
+    "title": "Dell’arte della guerra",
+    "originalTitle": "Dell’arte della guerra",
+    "author": "Niccolò Machiavelli",
+    "language": "it",
+    "sourceUrl": "https://www.alawise.es/on-the-art-of-war/dellarte-della-guerra/",
+    "excerpt": "– Proemio di Niccolò Machiavegli, cittadino e segretario fiorentino sopr’al libro dell’arte della guerra a Lorenzo di Filippo Strozzi patrizio fiorentino. Hanno, Lorenzo, molti tenuto e tengono questa opinione: che e’ n…",
+    "diagnostics": {
+      "rawHtmlBytes": 1491419,
+      "cleanTextBytes": 372271,
+      "removedResponsiveVoiceBloat": true,
+      "recoveredHiddenTextarea": false,
+      "fixedEncoding": false,
+      "duplicatesRemoved": 0,
+      "paragraphCount": 399,
+      "wordCount": 61411,
+      "titleTypoFixed": false
+    },
+    "auditBaseline": {
+      "sabioCount": 1,
+      "cautelaCount": 10,
+      "multilingualSabioCount": 5,
+      "multilingualCautelaCount": 6,
+      "existingWiseCount": 0,
+      "existingAlawiseCount": 0
+    }
+  },
+  {
+    "slug": "divina-commedia",
+    "wpId": 23,
+    "parentSlug": "divina-comedia",
+    "title": "Divina Commedia",
+    "originalTitle": "Divina Commedia",
+    "author": "Dante Alighieri",
+    "language": "it",
+    "sourceUrl": "https://www.alawise.es/divina-comedia/divina-commedia/",
+    "excerpt": "Inferno, Canto primo Incomincia la Comedia di Dante Alleghieri di Fiorenza, ne la quale tratta de le pene e punimenti de’ vizi e de’ meriti e premi de le virtù. Comincia il canto primo de la prima parte nel qual l’autto…",
+    "diagnostics": {
+      "rawHtmlBytes": 2565529,
+      "cleanTextBytes": 593436,
+      "removedResponsiveVoiceBloat": true,
+      "recoveredHiddenTextarea": false,
+      "fixedEncoding": false,
+      "duplicatesRemoved": 0,
+      "paragraphCount": 5011,
+      "wordCount": 105383,
+      "titleTypoFixed": false
+    },
+    "auditBaseline": {
+      "sabioCount": 1,
+      "cautelaCount": 0,
+      "multilingualSabioCount": 8,
+      "multilingualCautelaCount": 1,
+      "existingWiseCount": 0,
+      "existingAlawiseCount": 0
+    }
+  },
+  {
+    "slug": "how-to-win-games-and-influence-destiny-book-ii",
+    "wpId": 56,
+    "parentSlug": "how-to-win-games-and-influence-destiny",
+    "title": "How to win games and influence destiny Book II",
+    "originalTitle": "How to win games and influence destiny Book II",
+    "author": "Alawise Archive",
+    "language": "en",
+    "sourceUrl": "https://www.alawise.es/how-to-win-games-and-influence-destiny/how-to-win-games-and-influence-destiny-book-ii/",
+    "excerpt": "HOW TO WIN GAMES AND INFLUENCE DESTINY Whatever else the purpose of the universe, in human terms it spells “Grow up!» HOW TO WIN GAMES AND INFLUENCE DESTINY BOOK II CONTENTS Images 2 CHAPTER FOUR «The Conscious Univ…",
+    "diagnostics": {
+      "rawHtmlBytes": 85935,
+      "cleanTextBytes": 19185,
+      "removedResponsiveVoiceBloat": true,
+      "recoveredHiddenTextarea": false,
+      "fixedEncoding": false,
+      "duplicatesRemoved": 0,
+      "paragraphCount": 172,
+      "wordCount": 3244,
+      "titleTypoFixed": false
+    },
+    "auditBaseline": {
+      "sabioCount": 2,
+      "cautelaCount": 0,
+      "multilingualSabioCount": 0,
+      "multilingualCautelaCount": 1,
+      "existingWiseCount": 0,
+      "existingAlawiseCount": 0
+    }
+  },
+  {
+    "slug": "the-book-of-changes",
+    "wpId": 58,
+    "parentSlug": "how-to-win-games-and-influence-destiny",
+    "title": "The Book of Changes",
+    "originalTitle": "The Book of Changes",
+    "author": "I Ching (Tradición Clásica)",
+    "language": "en",
+    "sourceUrl": "https://www.alawise.es/how-to-win-games-and-influence-destiny/the-book-of-changes/",
+    "excerpt": "HOW TO WIN GAMES AND INFLUENCE DESTINY BOOK III THE BOOK OF CHANGES A Manual for the Gods of Aquarius. Translated and Adapted from Diverse Sources by Rick Strauss. H0MENAGE TO THE PREDECESSORS, REVERENCE TO THE TEACHE…",
+    "diagnostics": {
+      "rawHtmlBytes": 35001,
+      "cleanTextBytes": 14144,
+      "removedResponsiveVoiceBloat": false,
+      "recoveredHiddenTextarea": false,
+      "fixedEncoding": false,
+      "duplicatesRemoved": 0,
+      "paragraphCount": 153,
+      "wordCount": 2382,
+      "titleTypoFixed": false
+    },
+    "auditBaseline": {
+      "sabioCount": 3,
+      "cautelaCount": 0,
+      "multilingualSabioCount": 1,
+      "multilingualCautelaCount": 0,
+      "existingWiseCount": 1,
+      "existingAlawiseCount": 0
+    }
+  },
+  {
+    "slug": "the-masters-of-destiny",
+    "wpId": 60,
+    "parentSlug": "how-to-win-games-and-influence-destiny",
+    "title": "The Masters of Destiny",
+    "originalTitle": "The Masters of Destiny",
+    "author": "Alawise Archive",
+    "language": "en",
+    "sourceUrl": "https://www.alawise.es/how-to-win-games-and-influence-destiny/the-masters-of-destiny/",
+    "excerpt": "HOW TO WIN GAMES AND INFLENCE DESTINY BOOK IV The Masters of Destiny , Part one 1 HOMAGE TO THE TEACHERS The only road to freedom, health, happiness and prosperity is a lasting peace. Peace lasts only when man takes…",
+    "diagnostics": {
+      "rawHtmlBytes": 90615,
+      "cleanTextBytes": 37715,
+      "removedResponsiveVoiceBloat": false,
+      "recoveredHiddenTextarea": false,
+      "fixedEncoding": false,
+      "duplicatesRemoved": 0,
+      "paragraphCount": 345,
+      "wordCount": 6441,
+      "titleTypoFixed": false
+    },
+    "auditBaseline": {
+      "sabioCount": 10,
+      "cautelaCount": 0,
+      "multilingualSabioCount": 5,
+      "multilingualCautelaCount": 0,
+      "existingWiseCount": 5,
       "existingAlawiseCount": 0
     }
   },

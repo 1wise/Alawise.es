@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { BookWorkspace } from './components/BookWorkspace';
 import { ForestBanner } from './components/ForestBanner';
@@ -15,6 +15,7 @@ import type {
   BookTab,
   RagConfig,
   SavedBookEdit,
+  SourceEditionReview,
 } from './types/books';
 import {
   deleteBookEdit,
@@ -22,20 +23,74 @@ import {
   loadRagConfig,
   loadRuleOptions,
   loadSavedBookEdits,
+  loadSourceReviews,
   persistBookEdit,
   saveRagConfig,
   saveRuleOptions,
+  saveSourceReviews,
   saveTheme,
 } from './utils/storage';
 
+interface RouteState {
+  view: AppView;
+  slug: string;
+}
+
+function parseRouteFromPathname(pathname: string): RouteState {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (clean === '/1-s' || clean === '/manifiesto') {
+    return { view: 'manifesto', slug: 'el-camino-del-wise' };
+  }
+  if (clean === '/rag' || clean === '/openminds-rag') {
+    return { view: 'rag', slug: 'el-camino-del-wise' };
+  }
+  if (clean === '/fuentes' || clean === '/verificador') {
+    return { view: 'verifier', slug: 'el-camino-del-wise' };
+  }
+  if (clean.startsWith('/libro/')) {
+    const slug = decodeURIComponent(clean.slice('/libro/'.length));
+    if (slug === '1-s') return { view: 'manifesto', slug: 'el-camino-del-wise' };
+    if (BOOKS_MANIFEST.some((b) => b.slug === slug)) {
+      return { view: 'book', slug };
+    }
+  }
+  // Support direct legacy alawise.es/<slug>/ paths
+  const bareSlug = decodeURIComponent(clean.slice(1));
+  if (bareSlug && bareSlug !== '1-s' && BOOKS_MANIFEST.some((b) => b.slug === bareSlug)) {
+    return { view: 'book', slug: bareSlug };
+  }
+  return { view: 'home', slug: 'el-camino-del-wise' };
+}
+
+function buildPathnameForRoute(view: AppView, slug: string): string {
+  switch (view) {
+    case 'manifesto':
+      return '/1-s/';
+    case 'rag':
+      return '/rag';
+    case 'verifier':
+      return '/fuentes';
+    case 'book':
+      return `/libro/${encodeURIComponent(slug)}`;
+    case 'home':
+    default:
+      return '/';
+  }
+}
+
 export default function App() {
-  const [activeView, setActiveView] = useState<AppView>('home');
-  const [selectedSlug, setSelectedSlug] = useState<string>('el-camino-del-wise');
+  const initialRoute = parseRouteFromPathname(window.location.pathname);
+
+  const [activeView, setActiveView] = useState<AppView>(initialRoute.view);
+  const [selectedSlug, setSelectedSlug] = useState<string>(initialRoute.slug);
   const [bookInitialTab, setBookInitialTab] = useState<BookTab>('read');
   const [mobileLibraryOpen, setMobileLibraryOpen] = useState(false);
 
   const [rules, setRules] = useState<AlawiseRuleOptions>(() => loadRuleOptions());
   const [ragConfig, setRagConfig] = useState<RagConfig>(() => loadRagConfig());
+  const [sourceReviews, setSourceReviews] = useState<Record<string, SourceEditionReview>>(() =>
+    loadSourceReviews()
+  );
   const [savedEdits, setSavedEdits] = useState<Record<string, SavedBookEdit>>(() =>
     loadSavedBookEdits()
   );
@@ -51,6 +106,23 @@ export default function App() {
     saveTheme(theme);
   }, [theme]);
 
+  useEffect(() => {
+    const onPopState = () => {
+      const next = parseRouteFromPathname(window.location.pathname);
+      setActiveView(next.view);
+      setSelectedSlug(next.slug);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const syncHistoryPath = useCallback((view: AppView, slug: string) => {
+    const targetPath = buildPathnameForRoute(view, slug);
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState(null, '', targetPath);
+    }
+  }, []);
+
   const handleUpdateRules = (next: AlawiseRuleOptions) => {
     setRules(next);
     saveRuleOptions(next);
@@ -61,20 +133,28 @@ export default function App() {
     saveRagConfig(next);
   };
 
+  const handleUpdateSourceReviews = (next: Record<string, SourceEditionReview>) => {
+    setSourceReviews(next);
+    saveSourceReviews(next);
+  };
+
   const handleOpenBook = (slug: string, tab: BookTab = 'read') => {
     if (slug === '1-s') {
       setActiveView('manifesto');
+      syncHistoryPath('manifesto', selectedSlug);
       window.scrollTo({ top: 0, behavior: 'auto' });
       return;
     }
     setSelectedSlug(slug);
     setBookInitialTab(tab);
     setActiveView('book');
+    syncHistoryPath('book', slug);
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const handleNavigate = (view: AppView) => {
     setActiveView(view);
+    syncHistoryPath(view, selectedSlug);
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
@@ -101,7 +181,7 @@ export default function App() {
 
       <div className="flex-1 max-w-[1320px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
         <div className="flex flex-col lg:flex-row lg:items-stretch gap-8 lg:gap-10">
-          {/* Primary Reading / Verification Column */}
+          {/* Primary Reading / Verification / RAG Column */}
           <main id="content" className="flex-1 min-w-0 w-full">
             {activeView === 'home' && (
               <HomeView
@@ -139,6 +219,7 @@ export default function App() {
 
             {activeView === 'manifesto' && (
               <ManifestoView
+                totalBooks={BOOKS_MANIFEST.length}
                 onOpenVerifier={() => handleNavigate('verifier')}
                 onOpenBook={(slug) => handleOpenBook(slug, 'read')}
               />
@@ -150,12 +231,15 @@ export default function App() {
                 savedEdits={savedEdits}
                 rules={rules}
                 config={ragConfig}
+                sourceReviews={sourceReviews}
                 onUpdateConfig={handleUpdateRagConfig}
+                onUpdateSourceReviews={handleUpdateSourceReviews}
+                onOpenBook={(slug) => handleOpenBook(slug, 'read')}
               />
             )}
           </main>
 
-          {/* Right Sidebar: Iconic 29-book Alawise.es Library Tree */}
+          {/* Right Sidebar: Iconic Hierarchical Alawise.es Library Tree */}
           <LibrarySidebar
             manifest={BOOKS_MANIFEST}
             selectedSlug={
@@ -180,14 +264,17 @@ export default function App() {
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#57534E] dark:text-[#9CA39C]">
           <p className="leading-relaxed">
             CopyLeft 2011 · Créditos, concepto y arquitectura en{' '}
-            <button
-              type="button"
-              onClick={() => handleNavigate('manifesto')}
+            <a
+              href="/1-s/"
+              onClick={(e) => {
+                e.preventDefault();
+                handleNavigate('manifesto');
+              }}
               className="underline hover:text-[#1C1917] dark:hover:text-[#ECE8DF] cursor-pointer"
             >
-              alawise.es/1-s
-            </button>{' '}
-            · Contenidos publicados bajo licencia Creative Commons CC BY-NC-SA 4.0
+              alawise.es/1-s/
+            </a>{' '}
+            · Contenidos propios publicados bajo licencia Creative Commons CC BY-NC-SA 4.0
           </p>
           <p className="font-medium text-[#1C1917] dark:text-[#ECE8DF] whitespace-nowrap shrink-0">
             Alawise.es · Edición estática independiente

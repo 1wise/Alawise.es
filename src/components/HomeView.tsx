@@ -136,7 +136,7 @@ export function HomeView({
             {languageCount}
           </p>
           <p className="text-xs text-[#78716C] dark:text-[#8E968E] mt-0.5">
-            ES · EN · IT · FR · LA
+            {Array.from(new Set(manifest.map((b) => b.language.toUpperCase()))).join(' · ')}
           </p>
         </div>
 
