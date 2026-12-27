@@ -1,0 +1,6 @@
+{
+  "name": "Alawise.es — Biblioteca Editorial Verificada",
+  "description": "Edición independiente y sin WordPress de la biblioteca clásica de Alawise.es, con verificador y editor Alawise para unificar las referencias a sabio (wise) y cautela (alawise).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
