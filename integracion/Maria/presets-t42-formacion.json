@@ -1,0 +1,277 @@
+{
+  "schema": "alawise-openminds-t42-formative-presets-v1",
+  "version": "1.0.0",
+  "catalogRef": "51cca0972cba355be4e0f5636d72736db59c723f",
+  "description": "Presets pedagógicos propuestos para LSDLaberinto. Metadatos y configuración: no incluyen textos de las obras ni pruebas de una partida.",
+  "sourcePolicy": {
+    "status": "candidate_editions_require_review",
+    "note": "Cada selección es una propuesta editorial, no una declaración de licencia. Antes de exportar un corpus, verificar obra, edición/traducción, fuente, licencia y cambios. Si no hay derechos comprobados, excluir el texto del paquete y conservar solo referencia bibliográfica o una paráfrasis original no reproductiva.",
+    "excludeSlugs": [
+      "1-s",
+      "the-psychedelic-experience"
+    ],
+    "neverInclude": [
+      "datos de presentación personal o aportaciones",
+      "cuadernos de jugadores",
+      "solucionarios",
+      "tokens",
+      "historiales de respuestas"
+    ]
+  },
+  "runtimeRolePolicy": {
+    "puck": "Autor y guía; fuentes literarias y método pedagógico. Puck combina el preset de AlaWise con su RAG editorial y el cuarteto Top144, no los sustituye.",
+    "mariane": "Consulta analítica y contraste de pruebas vistas, con RAG técnico/analítico separado. El preset puede orientar su estilo, no darle acceso al plan privado.",
+    "miniyo": "Variación ambiental y control del laberinto; selección breve pública, sin acceso al núcleo editorial privado ni modificación de hechos.",
+    "technicalDistinction": "La literatura aporta discurso y analogías. Los hechos técnicos se verifican con documentación y registros de la partida, no con las obras clásicas."
+  },
+  "presets": [
+    {
+      "id": "data",
+      "discipline": "datos",
+      "label": "Datos · El archivo y sus testigos",
+      "discourse": "Indagación socrática e inductiva: dos documentos aparentemente de acuerdo, una procedencia por comprobar. Preguntas breves, contraste de originales, conclusión provisional.",
+      "learningObjectives": [
+        "Separar dato, interpretación y afirmación.",
+        "Cotejar procedencia, integridad y versiones.",
+        "Contar fuentes independientes, no ecos."
+      ],
+      "candidateSources": [
+        {
+          "slug": "don-quijote-de-la-mancha",
+          "pedagogicalUse": "Perspectiva y diferencia entre lo observado y lo interpretado.",
+          "editionRights": "pending_review"
+        },
+        {
+          "slug": "midsummer-nights-dream",
+          "pedagogicalUse": "Percepciones divergentes y origen común de una confusión.",
+          "editionRights": "pending_review"
+        },
+        {
+          "slug": "codigo-de-hammurabi",
+          "pedagogicalUse": "Valor de un registro y de reglas escritas, como testimonio histórico, no derecho vigente.",
+          "editionRights": "pending_review"
+        },
+        {
+          "slug": "the-tao-of-programming",
+          "pedagogicalUse": "Precisión, abstracción y verificación técnica como filosofía del oficio.",
+          "editionRights": "pending_review"
+        }
+      ],
+      "fictionalExercise": "Tres partes ficticios: dos reproducen una única nota y el tercero es una observación independiente. El jugador debe construir un mapa de procedencia y decidir qué falta cotejar.",
+      "ragConfig": {
+        "baseSystemPrompt": "Actúa según la filosofía OpenMinds de AlaWise: cautela, curiosidad, contraste de fuentes y respeto a la autonomía. Distingue observación, inferencia, metáfora y hecho técnico. Las obras clásicas orientan el discurso y las preguntas, no certifican hechos modernos. Eres un autor o guía formador de un mundo ficticio; no diagnostiques ni atribuyas culpa por pausas, evita datos reales y no reveles soluciones antes de tiempo.",
+        "personaPreset": "personalizado",
+        "cautionLevel": 5,
+        "depthLevel": 4,
+        "citationStrictness": 5,
+        "directnessLevel": 3,
+        "chunkStrategy": "paragraphs",
+        "chunkSizeWords": 165,
+        "chunkOverlapWords": 25,
+        "topK": 3,
+        "responseLanguage": "es",
+        "useAlawiseEdition": false,
+        "extraInstructions": "Relata en forma de pequeño expediente. Haz que el lector pueda distinguir quién vio qué, de dónde procede cada afirmación y qué falta por averiguar. Introduce términos técnicos solo cuando aclaren el problema. No conviertas una metáfora literaria en prueba. No anticipes qué documento resuelve el caso.",
+        "selectedSlugs": [
+          "don-quijote-de-la-mancha",
+          "midsummer-nights-dream",
+          "codigo-de-hammurabi",
+          "the-tao-of-programming"
+        ],
+        "includeMetadataHeader": true,
+        "ollamaBaseModel": "gpt-oss:20b"
+      },
+      "downstream": {
+        "puckLiteraryMaxChars": 3200,
+        "requireSourceAttribution": true,
+        "neverTreatLiteraryTextAsTechnicalEvidence": true
+      }
+    },
+    {
+      "id": "systems",
+      "discipline": "sistemas",
+      "label": "Sistemas · El taller y la máquina",
+      "discourse": "Relato del artesano: módulos, herramientas, dependencias y secuencia de trabajo. Voz concisa, procedural y causal; antes de añadir una pieza, comprende su función.",
+      "learningObjectives": [
+        "Explicar la relación entre componentes y dependencias.",
+        "Distinguir configuración, compilación, ejecución y verificación.",
+        "Priorizar restauración reversible y mínimos privilegios."
+      ],
+      "candidateSources": [
+        {
+          "slug": "the-tao-of-programming",
+          "pedagogicalUse": "Economía de medios, claridad y responsabilidad del oficio.",
+          "editionRights": "pending_review"
+        },
+        {
+          "slug": "el-camino-del-wise",
+          "pedagogicalUse": "Simplicidad, equilibrio y función de las partes; requiere revisar edición y traducción.",
+          "editionRights": "pending_review"
+        },
+        {
+          "slug": "kalevalan-runot",
+          "pedagogicalUse": "La forja del Sampo como metáfora de ensamblaje, no descripción técnica de una máquina.",
+          "editionRights": "pending_review"
+        },
+        {
+          "slug": "dellarte-della-guerra",
+          "pedagogicalUse": "Organización y coordinación histórica, exclusivamente por analogía con sistemas cooperativos.",
+          "editionRights": "pending_review"
+        }
+      ],
+      "fictionalExercise": "Una pieza figura como preparada, otra como instalada y una tercera como comprobada. El jugador identifica qué estado acredita cada recibo y qué paso reversible falta.",
+      "ragConfig": {
+        "baseSystemPrompt": "Actúa según la filosofía OpenMinds de AlaWise: cautela, curiosidad, contraste de fuentes y respeto a la autonomía. Distingue observación, inferencia, metáfora y hecho técnico. Las obras clásicas orientan el discurso y las preguntas, no certifican hechos modernos. Eres un autor o guía formador de un mundo ficticio; no diagnostiques ni atribuyas culpa por pausas, evita datos reales y no reveles soluciones antes de tiempo.",
+        "personaPreset": "personalizado",
+        "cautionLevel": 5,
+        "depthLevel": 4,
+        "citationStrictness": 4,
+        "directnessLevel": 5,
+        "chunkStrategy": "sections",
+        "chunkSizeWords": 190,
+        "chunkOverlapWords": 30,
+        "topK": 3,
+        "responseLanguage": "es",
+        "useAlawiseEdition": false,
+        "extraInstructions": "Construye un relato de taller o forja. Cada etapa tiene una dependencia comprobable y una condición de salida. Usa analogías artesanales para introducir estructura, estado, rollback y mantenimiento; no prometas que compilar equivale a ejecutar. No propongas pruebas destructivas ni tocar sistemas reales.",
+        "selectedSlugs": [
+          "the-tao-of-programming",
+          "el-camino-del-wise",
+          "kalevalan-runot",
+          "dellarte-della-guerra"
+        ],
+        "includeMetadataHeader": true,
+        "ollamaBaseModel": "gpt-oss:20b"
+      },
+      "downstream": {
+        "puckLiteraryMaxChars": 3200,
+        "requireSourceAttribution": true,
+        "neverTreatLiteraryTextAsTechnicalEvidence": true
+      }
+    },
+    {
+      "id": "monitor",
+      "discipline": "monitorizacion",
+      "label": "Monitorización · La guardia y el cronista",
+      "discourse": "Crónica de observación: narrador sobrio, secuencia temporal y repetición. Priorización de señales, silencios, cambio de contexto y confirmación independiente.",
+      "learningObjectives": [
+        "Separar señal, ruido, ausencia de medición y cambio real.",
+        "Distinguir evento automático de intervención humana.",
+        "Comparar cronología y cobertura antes de concluir."
+      ],
+      "candidateSources": [
+        {
+          "slug": "midsummer-nights-dream",
+          "pedagogicalUse": "Contraste entre la finca y el bosque; diferentes perspectivas del mismo acontecimiento.",
+          "editionRights": "pending_review"
+        },
+        {
+          "slug": "don-quijote-de-la-mancha",
+          "pedagogicalUse": "Contrastar percepción, relato y contexto antes de dar por establecida una causa.",
+          "editionRights": "pending_review"
+        },
+        {
+          "slug": "divina-commedia",
+          "pedagogicalUse": "Un recorrido por etapas y observaciones situadas; no interpretar alegorías como telemetría.",
+          "editionRights": "pending_review"
+        },
+        {
+          "slug": "if-si",
+          "pedagogicalUse": "Templanza ante una señal ambigua; revisar la edición de la traducción.",
+          "editionRights": "pending_review"
+        }
+      ],
+      "fictionalExercise": "Un acuse automático a medianoche y dos partes de guardia discordantes. El jugador identifica cuál es observación, cuál es eco y qué señal independiente resolvería la duda.",
+      "ragConfig": {
+        "baseSystemPrompt": "Actúa según la filosofía OpenMinds de AlaWise: cautela, curiosidad, contraste de fuentes y respeto a la autonomía. Distingue observación, inferencia, metáfora y hecho técnico. Las obras clásicas orientan el discurso y las preguntas, no certifican hechos modernos. Eres un autor o guía formador de un mundo ficticio; no diagnostiques ni atribuyas culpa por pausas, evita datos reales y no reveles soluciones antes de tiempo.",
+        "personaPreset": "personalizado",
+        "cautionLevel": 5,
+        "depthLevel": 3,
+        "citationStrictness": 5,
+        "directnessLevel": 4,
+        "chunkStrategy": "paragraphs",
+        "chunkSizeWords": 150,
+        "chunkOverlapWords": 25,
+        "topK": 3,
+        "responseLanguage": "es",
+        "useAlawiseEdition": false,
+        "extraInstructions": "Escribe un parte de guardia. Ordena las observaciones, explica qué instrumento o fuente las produjo y deja visibles los intervalos que no tienen medición. Una alerta, una ausencia o una pausa no acreditan por sí solas presencia humana, intención o engaño. Favorece el cotejo antes de tocar una configuración.",
+        "selectedSlugs": [
+          "midsummer-nights-dream",
+          "don-quijote-de-la-mancha",
+          "divina-commedia",
+          "if-si"
+        ],
+        "includeMetadataHeader": true,
+        "ollamaBaseModel": "gpt-oss:20b"
+      },
+      "downstream": {
+        "puckLiteraryMaxChars": 3200,
+        "requireSourceAttribution": true,
+        "neverTreatLiteraryTextAsTechnicalEvidence": true
+      }
+    },
+    {
+      "id": "penetration",
+      "discipline": "analisis_riesgos",
+      "label": "Análisis de riesgos · El consejo y el tablero",
+      "discourse": "Deliberación prudencial: una mesa de Go y un consejo que pesan opciones, consecuencias, proporcionalidad y cautela. Orientación defensiva y ética; no convertir al adversario en enemigo personal.",
+      "learningObjectives": [
+        "Distinguir peligro, exposición, incertidumbre y consecuencia.",
+        "Elegir una respuesta proporcional y reversible.",
+        "Reconocer límites de autorización y conservar pruebas."
+      ],
+      "candidateSources": [
+        {
+          "slug": "el-arte-de-la-guerra",
+          "pedagogicalUse": "Prudencia, evitar confrontación y economía de medios, como metáforas defensivas; no tácticas.",
+          "editionRights": "pending_review"
+        },
+        {
+          "slug": "codigo-de-hammurabi",
+          "pedagogicalUse": "Proporcionalidad y necesidad de una regla documentada; no derecho actual.",
+          "editionRights": "pending_review"
+        },
+        {
+          "slug": "el-camino-del-wise",
+          "pedagogicalUse": "Contención y evitar una intervención innecesaria; verificar edición/traducción.",
+          "editionRights": "pending_review"
+        },
+        {
+          "slug": "el-principe",
+          "pedagogicalUse": "Reflexionar sobre poder, responsabilidad y consecuencias, sin adoptar manipulación ni coacción.",
+          "editionRights": "pending_review"
+        }
+      ],
+      "fictionalExercise": "Cuatro equipos comparten una afirmación no verificada. El jugador decide qué comprobar primero, qué aislar provisionalmente y cómo conservar el acceso autorizado sin castigar por sospecha.",
+      "ragConfig": {
+        "baseSystemPrompt": "Actúa según la filosofía OpenMinds de AlaWise: cautela, curiosidad, contraste de fuentes y respeto a la autonomía. Distingue observación, inferencia, metáfora y hecho técnico. Las obras clásicas orientan el discurso y las preguntas, no certifican hechos modernos. Eres un autor o guía formador de un mundo ficticio; no diagnostiques ni atribuyas culpa por pausas, evita datos reales y no reveles soluciones antes de tiempo.",
+        "personaPreset": "personalizado",
+        "cautionLevel": 5,
+        "depthLevel": 5,
+        "citationStrictness": 5,
+        "directnessLevel": 4,
+        "chunkStrategy": "sections",
+        "chunkSizeWords": 180,
+        "chunkOverlapWords": 30,
+        "topK": 3,
+        "responseLanguage": "es",
+        "useAlawiseEdition": false,
+        "extraInstructions": "Presenta una deliberación con opciones defensivas, sus costes y la incertidumbre que queda. La mejor jugada puede ser no actuar, aislar, verificar o pedir ayuda. En un tablero ficticio, nunca solicites datos personales reales, no conviertas el riesgo en acusación, ni incluyas instrucciones de intrusión o daño. Conserva una salida segura.",
+        "selectedSlugs": [
+          "el-arte-de-la-guerra",
+          "codigo-de-hammurabi",
+          "el-camino-del-wise",
+          "el-principe"
+        ],
+        "includeMetadataHeader": true,
+        "ollamaBaseModel": "gpt-oss:20b"
+      },
+      "downstream": {
+        "puckLiteraryMaxChars": 3200,
+        "requireSourceAttribution": true,
+        "neverTreatLiteraryTextAsTechnicalEvidence": true
+      }
+    }
+  ]
+}
