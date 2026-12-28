@@ -3,6 +3,8 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseAppRoute } from '../src/utils/routing.ts';
+import { getSeoMetadata } from '../src/utils/seo.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -17,6 +19,33 @@ const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8
 const manifest = JSON.parse(
   fs.readFileSync(path.join(rootDir, 'src/data/booksManifest.json'), 'utf8')
 );
+
+
+function escapeHtml(value) {
+  return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+// Generate crawlable head content independently of client-side JS.
+function renderSeoHtml(html, meta) {
+  const replaceable = new Set(['description','robots','author','og:title','og:description','og:type','og:url','og:site_name','og:image','twitter:card','twitter:title','twitter:description','twitter:image']);
+  const base = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(meta.title)}</title>`)
+    .replace(/<meta\b[^>]*>/gi, tag => {
+      const m = tag.match(/(?:name|property)=["']([^"']+)["']/i);
+      return m && replaceable.has(m[1]) ? '' : tag;
+    })
+    .replace(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi, '');
+  const tags = [
+    ['name','description',meta.description], ['name','robots',meta.robots], ['name','author',meta.author],
+    ['property','og:title',meta.title], ['property','og:description',meta.description], ['property','og:type',meta.type],
+    ['property','og:url',meta.canonical], ['property','og:site_name','AlaWise'], ['property','og:image','https://www.alawise.es/favicon-192.png'],
+    ['name','twitter:card','summary'], ['name','twitter:title',meta.title], ['name','twitter:description',meta.description],
+    ['name','twitter:image','https://www.alawise.es/favicon-192.png'],
+  ].filter(([, , value]) => value).map(([key, name, value]) => `    <meta ${key}="${name}" content="${escapeHtml(value)}" />`);
+  if (meta.canonical) tags.push(`    <link rel="canonical" href="${escapeHtml(meta.canonical)}" />`);
+  if (meta.structuredData) tags.push(`    <script id="alawise-structured-data" type="application/ld+json">${JSON.stringify(meta.structuredData).replace(/</g, '\\u003c')}</script>`);
+  return base.replace('</head>', tags.join('\n')+'\n  </head>');
+}
 
 function normalizeRoute(raw) {
   return raw.replace(/^\/+|\/+$/g, '').replace(/\/{2,}/g, '/');
@@ -141,12 +170,25 @@ fs.writeFileSync(path.join(distDir, '.htaccess'), htaccessContent, 'utf8');
 
 // 3. Write dist/404.html and pre-render static fallback index.html for every authorized route
 //    (ensures direct URLs return HTTP 200 even on static hosts without mod_rewrite!)
-fs.writeFileSync(path.join(distDir, '404.html'), indexHtml, 'utf8');
+const canonicals = new Set();
+function pageHtml(pathname) {
+  const meta = getSeoMetadata(parseAppRoute(pathname, manifest), manifest);
+  if (meta.canonical && !meta.robots.startsWith('noindex')) canonicals.add(meta.canonical);
+  return renderSeoHtml(indexHtml, meta);
+}
+fs.writeFileSync(distIndexPath, pageHtml('/'), 'utf8');
+fs.writeFileSync(path.join(distDir, '404.html'), pageHtml('/404'), 'utf8');
 for (const route of authorizedRoutes) {
   const routeDir = path.join(distDir, ...route.split('/'));
   fs.mkdirSync(routeDir, { recursive: true });
-  fs.writeFileSync(path.join(routeDir, 'index.html'), indexHtml, 'utf8');
+  fs.writeFileSync(path.join(routeDir, 'index.html'), pageHtml('/'+route+'/'), 'utf8');
 }
+fs.writeFileSync(path.join(distDir,'robots.txt'),
+  'User-agent: *\nDisallow: /api/\nDisallow: /editor/\nSitemap: https://www.alawise.es/sitemap.xml\n', 'utf8');
+const sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ...Array.from(canonicals).sort().map(url => `  <url><loc>${escapeHtml(url)}</loc></url>`), '</urlset>',''].join('\n');
+fs.writeFileSync(path.join(distDir,'sitemap.xml'), sitemap, 'utf8');
 
 // 4. Audit dist/ for forbidden dev/secret artifacts
 const allDistFiles = walkFilesSorted(distDir);

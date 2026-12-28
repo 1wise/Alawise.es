@@ -6,14 +6,14 @@
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
-    "build:ovh": "vite build && node scripts/build-ovh-package.mjs",
+    "build:ovh": "vite build && node --import tsx scripts/build-ovh-package.mjs",
     "build:rag-index": "node --import tsx scripts/build-rag-index.ts",
     "rag-api:start": "node --import tsx rag-api/server.ts",
     "editor-api:start": "node --import tsx rag-api/editorServer.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "node --import tsx --test src/utils/alawiseEngine.test.ts src/utils/ragCore.test.ts src/utils/ragEngine.test.ts src/utils/routing.test.ts rag-api/api.test.ts"
+    "test": "node --import tsx --test src/utils/alawiseEngine.test.ts src/utils/ragCore.test.ts src/utils/ragEngine.test.ts src/utils/routing.test.ts src/utils/seo.test.ts rag-api/api.test.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

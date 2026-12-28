@@ -20,9 +20,9 @@ import type {
 } from './types/books';
 import {
   buildPathnameForRoute,
-  getDocumentTitleForRoute,
   parseAppRoute,
 } from './utils/routing';
+import { applySeoMetadata, getSeoMetadata } from './utils/seo';
 import {
   deleteBookEdit,
   loadInitialTheme,
@@ -67,10 +67,7 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
-    document.title = getDocumentTitleForRoute(
-      { view: activeView, slug: selectedSlug, requestedPath },
-      BOOKS_MANIFEST
-    );
+    applySeoMetadata(getSeoMetadata({ view: activeView, slug: selectedSlug, requestedPath }, BOOKS_MANIFEST));
   }, [activeView, selectedSlug, requestedPath]);
 
   useEffect(() => {
