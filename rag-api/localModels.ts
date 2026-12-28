@@ -505,8 +505,29 @@ export class LocalLlamaServerClient {
           },
           body: JSON.stringify({
             model: modelId,
-            temperature: params.operation === 'test_preset' ? 0.35 : 0.15,
-            max_tokens: 900,
+            temperature: params.operation === 'contrast' ? 0.1 : params.operation === 'test_preset' ? 0.35 : 0.15,
+            max_tokens: params.operation === 'contrast' ? 1200 : 900,
+            // DeepSeek's installed llama-server supports schema-constrained JSON.
+            // This constrains the final shape but does not replace server validation.
+            ...(params.operation === 'contrast' ? {
+              response_format: {
+                type: 'json_object',
+                schema: {
+                  type: 'object',
+                  properties: {
+                    observations: { type: 'array', items: { type: 'string' }, minItems: 1 },
+                    limits: { type: 'array', items: { type: 'string' } },
+                    potentialErrors: { type: 'array', items: { type: 'string' } },
+                    references: {
+                      type: 'array', minItems: 1,
+                      items: { type: 'string', enum: [...new Set(params.passages.map(p => p.chunk.chunkId))] },
+                    },
+                  },
+                  required: ['observations', 'limits', 'potentialErrors', 'references'],
+                  additionalProperties: false,
+                },
+              },
+            } : {}),
             messages: this.buildMessages(params),
           }),
           signal: controller.signal,

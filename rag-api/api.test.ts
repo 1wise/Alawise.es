@@ -1233,6 +1233,14 @@ test('Local Editorial Assistant (/editor/v1/*) with simulated Gemma, DeepSeek, a
     };
     assert.equal(contrastDraft.modelId, 'deepseek-r1-distill-qwen-7b-excalibur');
     assert.equal(contrastDraft.result.observations.length, 1);
+    const contrastRequest = deepseekBehavior.receivedRequests.filter(r => r.path === '/v1/chat/completions').at(-1)!.body as {
+      max_tokens: number; response_format: { type: string; schema: { required: string[]; properties: { references: {items: {enum: string[]}}}}}
+    };
+    assert.equal(contrastRequest.max_tokens, 1200);
+    assert.equal(contrastRequest.response_format.type, 'json_object');
+    assert.deepEqual(contrastRequest.response_format.schema.required, ['observations','limits','potentialErrors','references']);
+    assert.deepEqual(contrastRequest.response_format.schema.properties.references.items.enum, ['fict-data-witnesses:001']);
+
 
     // 5c. test_preset -> ONLY GPT-OSS receives call
     const presetRes = await fetch(`${editorBase}/editor/v1/assist`, {
