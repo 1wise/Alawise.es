@@ -173,8 +173,8 @@ export function LocalEditorialAssistantPanel({
   const [editorialQuery, setEditorialQuery] = useState(OPERATION_OPTIONS[0].defaultQuery);
   const [proposalToContrast, setProposalToContrast] = useState('');
   const [selectedChunkIds, setSelectedChunkIds] = useState<string[]>([]);
-  const [authorizedChunks, setAuthorizedChunks] = useState<{id: string; title: string; section: string}[]>([]);
-  const [sources, setSources] = useState<{id: string; title: string; count: number}[]>([]);
+  const [authorizedChunks, setAuthorizedChunks] = useState<{id: string; title: string; section: string; contextOnly?: boolean}[]>([]);
+  const [sources, setSources] = useState<{id: string; title: string; count: number; contextOnly?: boolean}[]>([]);
   const [sourceId, setSourceId] = useState('');
   const [offset, setOffset] = useState(0);
   const [total, setTotal] = useState(0);
@@ -737,7 +737,7 @@ export function LocalEditorialAssistantPanel({
               Fragmentos autorizados ({effectiveSelectedChunkIds.length}/8 máx.)
             </span>
             <span className="text-[11px] font-mono text-[#78716C] dark:text-[#9CA39C]">
-              Sin /1-s/, Destiny ni pendientes
+              Sin /1-s/ ni Destiny; pendientes solo contexto privado
             </span>
           </div>
 
@@ -745,7 +745,7 @@ export function LocalEditorialAssistantPanel({
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <select aria-label="Filtrar obra del índice" value={sourceId} onChange={e => { setSourceId(e.target.value); setOffset(0); setAuthorizedChunks([]); setSelectedChunkIds([]); }} className="max-w-full p-1 border rounded">
                 <option value="">Todas las obras del perfil</option>
-                {sources.map(s => <option key={s.id} value={s.id}>{s.title} ({s.count})</option>)}
+                {sources.map(s => <option key={s.id} value={s.id}>{s.title} ({s.count}){s.contextOnly ? ' · contexto privado' : ''}</option>)}
               </select>
               <button type="button" className="px-2 py-1 border rounded disabled:opacity-40" disabled={offset === 0 || selectionLoading} onClick={() => setOffset(n => Math.max(0, n - 40))}>Anterior</button>
               <button type="button" className="px-2 py-1 border rounded disabled:opacity-40" disabled={offset + 40 >= total || selectionLoading} onClick={() => setOffset(n => n + 40)}>Siguiente</button>
@@ -773,7 +773,7 @@ export function LocalEditorialAssistantPanel({
                     />
                     <span className="min-w-0 flex-1 space-y-0.5">
                       <span className="block font-mono text-[11px] text-[#2F4A33] dark:text-[#91BC97]">
-                        {chunk.id} · {chunk.title}
+                        {chunk.id} · {chunk.title}{chunk.contextOnly ? ' · contexto privado' : ''}
                       </span>
                       <span className="block text-[11px] text-[#57534E] dark:text-[#A8A29E] truncate">
                         {chunk.section}

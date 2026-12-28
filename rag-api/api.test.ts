@@ -326,7 +326,7 @@ test('API v1 acceptance: 4 disciplines, multilingual UTF-8 byte-for-byte citatio
       }[];
     };
     assert.equal(greekData.corpusVersion, 'test-2026-12-28-v1');
-    assert.equal(greekData.profileVersion, 'data-v2');
+    assert.equal(greekData.profileVersion, 'data-v3');
     assert.equal(greekData.retrievalMode, 'lexical');
     assert.equal(greekData.hits.length, 1);
     assert.equal(greekData.hits[0].sourceId, 'fict-data-greek');
@@ -1472,3 +1472,40 @@ test('Local Editorial Assistant (/editor/v1/*) with simulated Gemma, DeepSeek, a
   }
 });
 
+
+test('private AlaWise working edition includes uncotejado sources only under explicit context scope; no forbidden source', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'alawise-edited-private-'));
+  const books = buildFictionalCorpusV1();
+  const pending = books.find(b => b.manifest.slug === 'fict-pending-edition')!;
+  pending.originalText = 'Un sabio usa cautela. Contextoprivadoirrepetible.';
+  try {
+    const snapshot = buildImmutableCorpusSnapshot({
+      corpusVersion: 'alawise-private-test', books, profileSlugsOverride: PROFILE_SLUGS_MAP,
+      editionKind: 'alawise', includeUnreviewedContext: true,
+    });
+    assert.equal(snapshot.editions['fict-pending-edition'].editionKind, 'alawise');
+    assert.equal(snapshot.editions['fict-pending-edition'].contextOnly, true);
+    assert.notEqual(snapshot.editions['fict-pending-edition'].contentSha256, snapshot.editions['fict-pending-edition'].sourceContentSha256);
+    assert.ok(!snapshot.editions['1-s']);
+    assert.ok(!snapshot.editions['fict-reference-only']);
+    publishImmutableCorpusSnapshot(tmpDir, snapshot);
+    const server = await startTestServer(tmpDir, [
+      { id:'ordinary', label:'Ordinary', tokenSha256:sha256('test-read'), scopes:['rag:read'], allowedProfiles:['data'], allowedPurposes:['puck_narrative'] },
+      { id:'private', label:'Private', tokenSha256:sha256('test-context'), scopes:['rag:read','rag:context'], allowedProfiles:['data'], allowedPurposes:['puck_narrative'] },
+    ], ['127.0.0.1']);
+    try {
+      const request = async (token:string) => {
+        const r = await fetch(server.baseUrl + '/api/v1/rag/retrieve', {method:'POST', headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({profile:'data',purpose:'puck_narrative',query:'Contextoprivadoirrepetible',corpusVersion:'alawise-private-test'})});
+        assert.equal(r.status, 200);
+        return await r.json() as {hits: {sourceId:string;text:string;source:{contextOnly:boolean;editionKind:string}}[];warnings:string[]};
+      };
+      assert.equal((await request('test-read')).hits.length, 0);
+      const privateResult = await request('test-context');
+      const hit = privateResult.hits.find(h => h.sourceId === 'fict-pending-edition')!;
+      assert.ok(hit.text.includes('wise'));
+      assert.ok(hit.source.contextOnly);
+      assert.equal(hit.source.editionKind,'alawise');
+      assert.ok(privateResult.warnings.some(w=>w.includes('no citar textualmente')));
+    } finally { await server.close(); }
+  } finally { fs.rmSync(tmpDir, {recursive:true,force:true}); }
+});

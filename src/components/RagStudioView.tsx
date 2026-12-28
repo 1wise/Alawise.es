@@ -174,14 +174,11 @@ export function RagStudioView({
       const allChunks: RagChunk[] = [];
       for (const item of selectedBookItems) {
         const doc = await loadBookDocument(item.slug);
-        let sourceText = doc.originalText;
-        if (config.useAlawiseEdition) {
-          sourceText = savedEdits[item.slug]
-            ? savedEdits[item.slug].editedText
-            : transformToAlawise(doc.originalText, rules, undefined, item.slug).text;
-        }
+        const sourceText = savedEdits[item.slug]
+          ? savedEdits[item.slug].editedText
+          : transformToAlawise(doc.originalText, rules, undefined, item.slug).text;
         const review = getEffectiveSourceReview(item, sourceReviews);
-        const bookChunks = chunkBookText(doc, sourceText, config, review);
+        const bookChunks = chunkBookText(doc, sourceText, { ...config, useAlawiseEdition: true }, review);
         allChunks.push(...bookChunks);
       }
       setChunks(allChunks);
@@ -417,7 +414,7 @@ export function RagStudioView({
           chunkSizeWords: importedConfig.chunkSizeWords,
           chunkOverlapWords: importedConfig.chunkOverlapWords,
           includeMetadataHeader: importedConfig.includeMetadataHeader,
-          useAlawiseEdition: importedConfig.useAlawiseEdition,
+          useAlawiseEdition: true,
         })
       );
       setBuildError(null);
@@ -646,10 +643,8 @@ export function RagStudioView({
             <label className="flex items-start gap-2.5 cursor-pointer select-none text-xs">
               <input
                 type="checkbox"
-                checked={config.useAlawiseEdition}
-                onChange={(e) =>
-                  onUpdateConfig({ ...config, useAlawiseEdition: e.target.checked })
-                }
+                checked={true}
+                disabled
                 className="mt-0.5 accent-[#2F4A33] w-4 h-4 cursor-pointer"
               />
               <span>
@@ -657,7 +652,7 @@ export function RagStudioView({
                   Indexar en edición Alawise activa
                 </strong>
                 <span className="text-[#57534E] dark:text-[#A8A29E]">
-                  Si se desactiva, se indexa el texto limpio original de cada obra.
+                  El corpus de trabajo usa exclusivamente la edición AlaWise. El original se conserva en el lector.
                 </span>
               </span>
             </label>

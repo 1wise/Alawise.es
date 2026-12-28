@@ -95,7 +95,8 @@ test('all 4 T42 formative presets resolve every slug in manifest and preserve di
     for (const slug of preset.ragConfig.selectedSlugs) {
       assert.ok(manifestSlugs.has(slug), `Missing slug ${slug} in manifest for preset ${preset.id}`);
       assert.notEqual(slug, '1-s');
-      assert.ok(['verified_public_domain', 'verified_open_license'].includes(MANIFEST.find(b => b.slug === slug)?.rightsStatus ?? ''), `Default must be a catalogue-approved edition: ${slug}`);
+      assert.ok(!['1-s', 'how-to-win-games-and-influence-destiny', 'how-to-win-games-and-influence-destiny-book-ii', 'the-book-of-changes', 'the-masters-of-destiny', 'the-psychedelic-experience'].includes(slug));
+      assert.equal(preset.ragConfig.useAlawiseEdition, true);
     }
     for (const slug of preset.recommendedExpansionSlugs) {
       assert.ok(

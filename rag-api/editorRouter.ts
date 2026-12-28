@@ -363,7 +363,7 @@ export function createEditorApiApp(options: CreateEditorApiAppOptions): express.
     }
     const sources = [...groups].map(([id, group]) => ({
       id, title: resolved.snapshot.editions[id].title, count: group.length,
-      language: resolved.snapshot.editions[id].language,
+      language: resolved.snapshot.editions[id].language, contextOnly: resolved.snapshot.editions[id].contextOnly ?? false,
     }));
     // Round robin between works, so the first page is not dominated by a long book.
     const ordered = sourceId ? (groups.get(sourceId) ?? []) : [];
@@ -380,7 +380,7 @@ export function createEditorApiApp(options: CreateEditorApiAppOptions): express.
       sources, total: ordered.length, offset, limit,
       chunks: ordered.slice(offset, offset + limit).map(c => ({
         id: c.chunkId, sourceId: c.sourceId, title: resolved.snapshot.editions[c.sourceId].title,
-        section: c.locator, language: c.language, textSha256: c.textSha256,
+        section: c.locator, language: c.language, textSha256: c.textSha256, contextOnly: resolved.snapshot.editions[c.sourceId].contextOnly ?? false,
       })),
     });
   });

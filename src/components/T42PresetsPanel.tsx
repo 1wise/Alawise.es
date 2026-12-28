@@ -210,7 +210,7 @@ export function T42PresetsPanel({
               </div>
 
               <div className="p-2.5 rounded border border-[#E5DFD3] dark:border-[#272B27] text-xs space-y-1">
-                <strong>Selección inicial de obras (índice publicado)</strong>
+                <strong>Obras de la formación (edición AlaWise, uso interno)</strong>
                 <ul className="list-disc pl-4">
                   {activePreset.ragConfig.selectedSlugs.map(slug => {
                     const book = manifestBySlug.get(slug);
@@ -218,7 +218,7 @@ export function T42PresetsPanel({
                     return <li key={slug}>{book?.title ?? slug}{motif && <span className="block text-[11px] opacity-80">{motif}</span>}</li>;
                   })}
                 </ul>
-                <p>Las candidatas históricas siguientes requieren cotejo de edición; no se incorporan por defecto al índice privado.</p>
+                <p>Las candidatas históricas requieren cotejo de derechos antes de difundir sus textos; el contexto privado conserva su estado pendiente.</p>
               </div>
               <ul className="divide-y divide-[#E5DFD3] dark:divide-[#272B27] rounded border border-[#E5DFD3] dark:border-[#272B27] bg-white dark:bg-[#131613]">
                 {activePreset.candidateSources.map((src) => {

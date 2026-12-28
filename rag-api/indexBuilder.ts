@@ -9,6 +9,7 @@ import {
   NEVER_INDEX_SLUGS,
 } from '../src/utils/ragCore';
 import { canonicalJsonStringify, sha256Hex } from '../src/utils/sha256';
+import { DEFAULT_ALAWISE_RULES, transformToAlawise } from '../src/utils/alawiseEngine';
 import type {
   CorpusRegistryPointer,
   ImmutableCorpusIndexSnapshot,
@@ -57,6 +58,7 @@ export interface PublishBookInput {
     'slug' | 'title' | 'author' | 'language' | 'sourceUrl' | 'editionLabel' | 'rightsStatus' | 'licenseLabel'
   >;
   originalText: string;
+  editedText?: string;
   translator?: string | null;
   editionId?: string;
   extractionOrigin?: IndexedEditionMetadata['extractionOrigin'];
@@ -66,6 +68,8 @@ export interface BuildImmutableSnapshotOptions {
   corpusVersion: string;
   publishedAt?: string;
   books: PublishBookInput[];
+  editionKind?: 'alawise' | 'original';
+  includeUnreviewedContext?: boolean;
   /** Optional profile slug overrides for isolated fictional test corpora */
   profileSlugsOverride?: Partial<Record<T42PresetId, string[]>>;
 }
@@ -153,19 +157,17 @@ export function buildImmutableCorpusSnapshot(
     if (!slug || HARD_EXCLUDED_SLUGS.has(slug)) continue;
 
     const review = getEffectiveSourceReview(entry.manifest);
-    if (!isSourceRedistributable(review)) continue;
-
-    if (
-      review.rightsStatus !== 'verified_public_domain' &&
-      review.rightsStatus !== 'verified_open_license'
-    ) {
-      continue;
-    }
-
-    booksBySlug.set(slug, entry);
+    const redistributable = isSourceRedistributable(review);
+    if (!redistributable && !(options.includeUnreviewedContext && review.rightsStatus === 'pending_review')) continue;
+    const alawise = options.editionKind === 'alawise';
+    const editionText = alawise
+      ? (entry.editedText ?? transformToAlawise(entry.originalText, DEFAULT_ALAWISE_RULES, undefined, slug).text)
+      : entry.originalText;
+    if (!editionText.trim()) continue;
+    booksBySlug.set(slug, { ...entry, originalText: editionText });
     editions[slug] = {
       sourceId: slug,
-      editionId: entry.editionId ?? `${slug}-v1`,
+      editionId: entry.editionId ?? `${slug}-${alawise ? 'alawise-v1' : 'v1'}`,
       title: entry.manifest.title,
       author: entry.manifest.author,
       translator:
@@ -173,12 +175,15 @@ export function buildImmutableCorpusSnapshot(
           ? entry.translator
           : inferTranslator(entry.manifest.author, review.editionLabel),
       language: entry.manifest.language,
-      edition: review.editionLabel,
+      edition: alawise ? `Edición AlaWise · base: ${review.editionLabel}` : review.editionLabel,
+      editionKind: alawise ? 'alawise' : 'original',
+      sourceContentSha256: sha256Hex(entry.originalText),
+      contextOnly: !redistributable,
       extractionOrigin: entry.extractionOrigin ?? inferExtractionOrigin(review.sourceUrl),
       url: review.sourceUrl || null,
       rightsStatus: review.rightsStatus,
       license: review.licenseLabel,
-      contentSha256: sha256Hex(entry.originalText),
+      contentSha256: sha256Hex(editionText),
     };
   }
 
@@ -210,7 +215,7 @@ export function buildImmutableCorpusSnapshot(
         chunkSizeWords: preset.ragConfig.chunkSizeWords,
         chunkOverlapWords: preset.ragConfig.chunkOverlapWords,
         includeMetadataHeader: false,
-        useAlawiseEdition: false,
+        useAlawiseEdition: editionMeta.editionKind === 'alawise',
       });
 
       for (const ch of chunks) {
@@ -250,7 +255,7 @@ export function buildImmutableCorpusSnapshot(
 
     profiles[preset.id] = {
       id: preset.id,
-      version: `${preset.id}-v2`,
+      version: `${preset.id}-v3`,
       discipline: preset.discipline,
       label: preset.label,
       shortName: preset.shortName,
@@ -603,10 +608,11 @@ export function loadWorkspaceBooks(rootDir: string): PublishBookInput[] {
     if (HARD_EXCLUDED_SLUGS.has(item.slug)) continue;
     const bookPath = path.resolve(booksDir, `${item.slug}.json`);
     if (!bookPath.startsWith(booksDir + path.sep) || !fs.existsSync(bookPath)) continue;
-    const doc = JSON.parse(fs.readFileSync(bookPath, 'utf8')) as BookDocument;
+    const doc = JSON.parse(fs.readFileSync(bookPath, 'utf8')) as BookDocument & { editedText?: string };
     result.push({
       manifest: item,
       originalText: doc.originalText,
+      editedText: typeof doc.editedText === 'string' ? doc.editedText : undefined,
     });
   }
   return result;

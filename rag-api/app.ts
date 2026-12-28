@@ -409,8 +409,8 @@ export function createRagApiApp(options: CreateRagApiAppOptions): express.Expres
         label: cfg.label,
         shortName: cfg.shortName,
         status: 'published' as const,
-        indexedEditionCount: cfg.indexedSourceIds.length,
-        chunkCount: cfg.chunkCount,
+        indexedEditionCount: cfg.indexedSourceIds.filter(id => principal.scopes.includes('rag:context') || !resolved.snapshot.editions[id]?.contextOnly).length,
+        chunkCount: (resolved.snapshot.chunksByProfile[id] ?? []).filter(c => principal.scopes.includes('rag:context') || !resolved.snapshot.editions[c.sourceId]?.contextOnly).length,
         maxTopK: cfg.maxTopK,
         maxContextChars: cfg.maxContextChars,
       };
@@ -567,7 +567,10 @@ export function createRagApiApp(options: CreateRagApiAppOptions): express.Expres
 
       const snapshot = resolved.snapshot;
       const profileCfg = snapshot.profiles[input.profile];
-      const profileChunks = snapshot.chunksByProfile[input.profile] ?? [];
+      const allowPrivateContext = principal.scopes.includes('rag:context');
+      const profileChunks = (snapshot.chunksByProfile[input.profile] ?? []).filter(c =>
+        allowPrivateContext || !snapshot.editions[c.sourceId]?.contextOnly
+      );
 
       const effectiveTopK = Math.min(profileCfg.maxTopK, input.topK ?? profileCfg.defaultTopK);
       const effectiveMaxChars = Math.min(
@@ -588,7 +591,7 @@ export function createRagApiApp(options: CreateRagApiAppOptions): express.Expres
           locator: ch.locator,
           chunkIndex: ch.chunkIndex,
           totalBookChunks: ch.totalBookChunks,
-          edition: 'original',
+          edition: meta?.editionKind ?? 'original',
           text: ch.text,
           textSha256: ch.textSha256,
           wordCount: ch.wordCount,
@@ -651,10 +654,15 @@ export function createRagApiApp(options: CreateRagApiAppOptions): express.Expres
             edition: meta.edition,
             rightsStatus: meta.rightsStatus,
             license: meta.license,
+            editionKind: meta.editionKind,
+            sourceContentSha256: meta.sourceContentSha256,
+            contextOnly: meta.contextOnly ?? false,
           },
           textSha256: indexed.textSha256,
         });
       }
+
+      if (hits.some(h => h.source.contextOnly)) warnings.push('Contexto interno pendiente de derechos: no citar textualmente ni redistribuir al jugador.');
 
       if (truncatedByBudget) {
         warnings.push('Algunos fragmentos fueron omitidos por límite de maxContextChars.');

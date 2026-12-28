@@ -77,6 +77,7 @@ export function loadRagConfig(): RagConfig {
     return {
       ...DEFAULT_RAG_CONFIG,
       ...parsed,
+      useAlawiseEdition: true,
       selectedSlugs: Array.isArray(parsed?.selectedSlugs)
         ? filterIndexableSlugs(parsed.selectedSlugs)
         : DEFAULT_RAG_CONFIG.selectedSlugs,
@@ -90,6 +91,7 @@ export function saveRagConfig(config: RagConfig): void {
   try {
     const safe: RagConfig = {
       ...config,
+      useAlawiseEdition: true,
       selectedSlugs: filterIndexableSlugs(config.selectedSlugs),
     };
     window.localStorage.setItem(RAG_CONFIG_STORAGE_KEY, JSON.stringify(safe));

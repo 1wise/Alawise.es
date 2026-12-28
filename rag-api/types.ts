@@ -7,7 +7,7 @@ export type RagAllowedPurpose =
   | 'mariane_analysis'
   | 'editorial_preview';
 
-export type ServiceTokenScope = 'rag:read' | 'editor:assist' | 'editor:write';
+export type ServiceTokenScope = 'rag:read' | 'rag:context' | 'editor:assist' | 'editor:write';
 
 export type LocalEditorialOperation = 'catalog' | 'contrast' | 'test_preset';
 export type LocalModelEngineKey = 'gemma' | 'deepseek' | 'gpt_oss';
@@ -50,7 +50,10 @@ export interface IndexedEditionMetadata {
   edition: string;
   extractionOrigin: 'utf8-edition' | 'html-extracted' | 'pdf-extracted';
   url: string | null;
-  rightsStatus: Extract<EditionRightsStatus, 'verified_public_domain' | 'verified_open_license'>;
+  rightsStatus: EditionRightsStatus;
+  editionKind?: 'alawise' | 'original';
+  sourceContentSha256?: string;
+  contextOnly?: boolean;
   license: string;
   contentSha256: string;
 }
@@ -124,6 +127,9 @@ export interface RagApiSourceCitation {
   edition: string;
   rightsStatus: string;
   license: string;
+  editionKind?: 'alawise' | 'original';
+  sourceContentSha256?: string;
+  contextOnly?: boolean;
 }
 
 export interface RagApiHit {

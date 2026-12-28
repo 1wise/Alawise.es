@@ -14,6 +14,8 @@ const books = loadWorkspaceBooks(rootDir);
 const snapshot = buildImmutableCorpusSnapshot({
   corpusVersion,
   books,
+  editionKind: 'alawise',
+  includeUnreviewedContext: true,
 });
 
 const publishResult = publishImmutableCorpusSnapshot(config.indexDir, snapshot);
@@ -32,7 +34,8 @@ console.log(
       status: publishResult.outcome,
       corpusVersion: snapshot.corpusVersion,
       retrievalMode: snapshot.retrievalMode,
-      verifiedEditionsIndexed: editionCount,
+      editionsIndexed: editionCount,
+      contextOnlyEditions: Object.values(snapshot.editions).filter(e => e.contextOnly).length,
       profiles: profileSummary,
       manifestSha256: snapshot.manifestSha256,
     },
