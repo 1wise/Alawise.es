@@ -1,0 +1,124 @@
+# ==========================================================================
+# AlaWise.es — Edición estática beta (1.2.0-beta.1) para OVH compartido
+# SOLO PARA EL SUBDOMINIO/CARPETA INDEPENDIENTE DE LA BETA ESTÁTICA.
+# No mezclar con reglas de WordPress ni sobrescribir la raíz actual.
+# ==========================================================================
+
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Nunca interceptar archivos o directorios existentes (assets, books/*.json, etc.)
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Nunca redirigir a HTML recursos estáticos ausentes (devolver 404 real)
+  RewriteRule \.(?:js|mjs|css|json|jpg|jpeg|png|webp|gif|svg|ico|woff2?|ttf|map|txt|xml)$ - [R=404,L]
+
+  # Fallback SPA restringido estrictamente a rutas autorizadas del catálogo
+  RewriteRule ^1-s/?$ /index.html [L]
+  RewriteRule ^a-los-pies-del-maestro/?$ /index.html [L]
+  RewriteRule ^aesop-fables/?$ /index.html [L]
+  RewriteRule ^bremen-town-musicians/?$ /index.html [L]
+  RewriteRule ^codigo-de-hammurabi/?$ /index.html [L]
+  RewriteRule ^de-imitatione-christi/?$ /index.html [L]
+  RewriteRule ^dellarte-della-guerra/?$ /index.html [L]
+  RewriteRule ^der-zauberlehrling/?$ /index.html [L]
+  RewriteRule ^divina-comedia/?$ /index.html [L]
+  RewriteRule ^divina-comedia/divina-commedia/?$ /index.html [L]
+  RewriteRule ^divina-commedia/?$ /index.html [L]
+  RewriteRule ^don-quijote-de-la-mancha/?$ /index.html [L]
+  RewriteRule ^edipo-rey-oedipus-the-king/?$ /index.html [L]
+  RewriteRule ^el-arte-de-la-guerra/?$ /index.html [L]
+  RewriteRule ^el-camino-del-wise/?$ /index.html [L]
+  RewriteRule ^el-camino-del-wise/the-tao-of-programming/?$ /index.html [L]
+  RewriteRule ^el-camino-del-wise/the-way-of-the-wise/?$ /index.html [L]
+  RewriteRule ^el-principe/?$ /index.html [L]
+  RewriteRule ^el-profeta/?$ /index.html [L]
+  RewriteRule ^ezequiel/?$ /index.html [L]
+  RewriteRule ^fables-de-la-fontaine/?$ /index.html [L]
+  RewriteRule ^fuentes/?$ /index.html [L]
+  RewriteRule ^how-to-win-games-and-influence-destiny/?$ /index.html [L]
+  RewriteRule ^how-to-win-games-and-influence-destiny-book-ii/?$ /index.html [L]
+  RewriteRule ^how-to-win-games-and-influence-destiny/how-to-win-games-and-influence-destiny-book-ii/?$ /index.html [L]
+  RewriteRule ^how-to-win-games-and-influence-destiny/the-book-of-changes/?$ /index.html [L]
+  RewriteRule ^how-to-win-games-and-influence-destiny/the-masters-of-destiny/?$ /index.html [L]
+  RewriteRule ^if-si/?$ /index.html [L]
+  RewriteRule ^kalevalan-runot/?$ /index.html [L]
+  RewriteRule ^kempis/?$ /index.html [L]
+  RewriteRule ^kempis/de-imitatione-christi/?$ /index.html [L]
+  RewriteRule ^les-fleurs-du-mal/?$ /index.html [L]
+  RewriteRule ^libro/a-los-pies-del-maestro/?$ /index.html [L]
+  RewriteRule ^libro/aesop-fables/?$ /index.html [L]
+  RewriteRule ^libro/bremen-town-musicians/?$ /index.html [L]
+  RewriteRule ^libro/codigo-de-hammurabi/?$ /index.html [L]
+  RewriteRule ^libro/de-imitatione-christi/?$ /index.html [L]
+  RewriteRule ^libro/dellarte-della-guerra/?$ /index.html [L]
+  RewriteRule ^libro/der-zauberlehrling/?$ /index.html [L]
+  RewriteRule ^libro/divina-comedia/?$ /index.html [L]
+  RewriteRule ^libro/divina-commedia/?$ /index.html [L]
+  RewriteRule ^libro/don-quijote-de-la-mancha/?$ /index.html [L]
+  RewriteRule ^libro/edipo-rey-oedipus-the-king/?$ /index.html [L]
+  RewriteRule ^libro/el-arte-de-la-guerra/?$ /index.html [L]
+  RewriteRule ^libro/el-camino-del-wise/?$ /index.html [L]
+  RewriteRule ^libro/el-principe/?$ /index.html [L]
+  RewriteRule ^libro/el-profeta/?$ /index.html [L]
+  RewriteRule ^libro/ezequiel/?$ /index.html [L]
+  RewriteRule ^libro/fables-de-la-fontaine/?$ /index.html [L]
+  RewriteRule ^libro/how-to-win-games-and-influence-destiny/?$ /index.html [L]
+  RewriteRule ^libro/how-to-win-games-and-influence-destiny-book-ii/?$ /index.html [L]
+  RewriteRule ^libro/if-si/?$ /index.html [L]
+  RewriteRule ^libro/kalevalan-runot/?$ /index.html [L]
+  RewriteRule ^libro/kempis/?$ /index.html [L]
+  RewriteRule ^libro/les-fleurs-du-mal/?$ /index.html [L]
+  RewriteRule ^libro/midsummer-nights-dream/?$ /index.html [L]
+  RewriteRule ^libro/nostredame/?$ /index.html [L]
+  RewriteRule ^libro/on-the-art-of-war/?$ /index.html [L]
+  RewriteRule ^libro/rig-vedas/?$ /index.html [L]
+  RewriteRule ^libro/silver-blaze/?$ /index.html [L]
+  RewriteRule ^libro/the-book-of-changes/?$ /index.html [L]
+  RewriteRule ^libro/the-emperors-new-clothes/?$ /index.html [L]
+  RewriteRule ^libro/the-light-of-asia/?$ /index.html [L]
+  RewriteRule ^libro/the-masters-of-destiny/?$ /index.html [L]
+  RewriteRule ^libro/the-psychedelic-experience/?$ /index.html [L]
+  RewriteRule ^libro/the-purloined-letter/?$ /index.html [L]
+  RewriteRule ^libro/the-tao-of-programming/?$ /index.html [L]
+  RewriteRule ^libro/the-way-of-the-wise/?$ /index.html [L]
+  RewriteRule ^libro/through-the-looking-glass/?$ /index.html [L]
+  RewriteRule ^manifiesto/?$ /index.html [L]
+  RewriteRule ^midsummer-nights-dream/?$ /index.html [L]
+  RewriteRule ^nostredame/?$ /index.html [L]
+  RewriteRule ^on-the-art-of-war/?$ /index.html [L]
+  RewriteRule ^on-the-art-of-war/dellarte-della-guerra/?$ /index.html [L]
+  RewriteRule ^openminds-rag/?$ /index.html [L]
+  RewriteRule ^rag/?$ /index.html [L]
+  RewriteRule ^rig-vedas/?$ /index.html [L]
+  RewriteRule ^silver-blaze/?$ /index.html [L]
+  RewriteRule ^so/?$ /index.html [L]
+  RewriteRule ^the-book-of-changes/?$ /index.html [L]
+  RewriteRule ^the-emperors-new-clothes/?$ /index.html [L]
+  RewriteRule ^the-light-of-asia/?$ /index.html [L]
+  RewriteRule ^the-masters-of-destiny/?$ /index.html [L]
+  RewriteRule ^the-psychedelic-experience/?$ /index.html [L]
+  RewriteRule ^the-purloined-letter/?$ /index.html [L]
+  RewriteRule ^the-tao-of-programming/?$ /index.html [L]
+  RewriteRule ^the-way-of-the-wise/?$ /index.html [L]
+  RewriteRule ^through-the-looking-glass/?$ /index.html [L]
+  RewriteRule ^verificador/?$ /index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Evitar indexación en buscadores mientras sea beta privada
+  Header set X-Robots-Tag "noindex, nofollow"
+  <FilesMatch "\.(js|css|jpg|jpeg|png|webp|svg|woff2?)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+  <FilesMatch "\.(html|json)$">
+    Header set Cache-Control "public, max-age=300, must-revalidate"
+  </FilesMatch>
+</IfModule>

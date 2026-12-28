@@ -1,0 +1,365 @@
+openapi: 3.1.0
+info:
+  title: AlaWise OpenMinds RAG API
+  version: 1.0.0
+  description: >
+    Servicio privado backend-a-backend publicado en Excalibur para consultar
+    fragmentos literarios autorizados de AlaWise.es por perfil formativo y
+    versión inmutable de corpus. No debe exponerse en la web pública ni desde
+    VMs de jugadores.
+servers:
+  - url: "{ALAWISE_RAG_URL}"
+    description: Interfaz privada Excalibur ↔ Camelot configurada por entorno
+    variables:
+      ALAWISE_RAG_URL:
+        default: http://127.0.0.1:8787
+security:
+  - ServiceBearerAuth: []
+paths:
+  /api/v1/rag/health:
+    get:
+      summary: Estado real del motor e índice activo
+      description: >
+        Devuelve el estado de salud, el motor real (léxico o híbrido), la
+        versión activa de corpus y las modalidades disponibles, sin exponer
+        rutas internas ni secretos.
+      responses:
+        "200":
+          description: Índice listo y operativo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "503":
+          description: Índice publicado no disponible
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /api/v1/rag/profiles:
+    get:
+      summary: Presets formativos publicados
+      description: >
+        Lista los perfiles publicados autorizados para la credencial, su versión
+        y el recuento de ediciones verificadas. Nunca incluye borradores, obras
+        pendientes de derechos ni /1-s/.
+      responses:
+        "200":
+          description: Lista de perfiles publicados
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfilesResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailableError"
+  /api/v1/rag/retrieve:
+    post:
+      summary: Recupera fragmentos literarios autorizados
+      description: >
+        Consulta el índice léxico (BM25 Unicode) para un perfil y una versión
+        concreta o latest. Devuelve citas UTF-8 byte-a-byte con SHA-256 y
+        metadatos de edición y derechos. No modifica estado ni invoca ningún LLM.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RetrieveRequest"
+      responses:
+        "200":
+          description: Recuperación completada (hits puede ser una lista vacía si no hay coincidencias)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RetrieveResponse"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "409":
+          $ref: "#/components/responses/CorpusConflictError"
+        "429":
+          $ref: "#/components/responses/RateLimitError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailableError"
+components:
+  securitySchemes:
+    ServiceBearerAuth:
+      type: http
+      scheme: bearer
+      description: Token de servicio con permiso rag:read gestionado fuera de Git.
+  responses:
+    BadRequestError:
+      description: Petición inválida o campos no permitidos
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    UnauthorizedError:
+      description: Credencial ausente, inválida, expirada o revocada
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    ForbiddenError:
+      description: Permiso insuficiente para el perfil, finalidad u origen de red
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    CorpusConflictError:
+      description: Versión de corpus inexistente o retirada por revisión de derechos
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    RateLimitError:
+      description: Cuota de peticiones o concurrencia excedida para la identidad
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    ServiceUnavailableError:
+      description: Índice no disponible o tiempo de espera superado
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+  schemas:
+    ProfileId:
+      type: string
+      enum: [data, systems, monitor, penetration]
+    PurposeId:
+      type: string
+      enum: [puck_narrative, mariane_analysis, editorial_preview]
+    RetrievalMode:
+      type: string
+      enum: [lexical, hybrid]
+    HealthResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - schemaVersion
+        - engine
+        - indexReady
+        - activeCorpusVersion
+        - retrievalMode
+        - availableModes
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded, unavailable]
+        schemaVersion:
+          type: string
+          const: "1.0"
+        engine:
+          type: string
+          example: alawise-bm25-unicode-v1
+        indexReady:
+          type: boolean
+        activeCorpusVersion:
+          type: ["string", "null"]
+        retrievalMode:
+          $ref: "#/components/schemas/RetrievalMode"
+        availableModes:
+          type: array
+          items:
+            $ref: "#/components/schemas/RetrievalMode"
+    ProfileSummary:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - version
+        - discipline
+        - label
+        - shortName
+        - status
+        - indexedEditionCount
+        - chunkCount
+        - maxTopK
+        - maxContextChars
+      properties:
+        id:
+          $ref: "#/components/schemas/ProfileId"
+        version:
+          type: string
+          example: systems-v1
+        discipline:
+          type: string
+        label:
+          type: string
+        shortName:
+          type: string
+          description: Para penetration la etiqueta visible es "Análisis de riesgos".
+        status:
+          type: string
+          const: published
+        indexedEditionCount:
+          type: integer
+        chunkCount:
+          type: integer
+        maxTopK:
+          type: integer
+          minimum: 1
+          maximum: 12
+        maxContextChars:
+          type: integer
+          maximum: 16000
+    ProfilesResponse:
+      type: object
+      additionalProperties: false
+      required: [schemaVersion, corpusVersion, retrievalMode, profiles]
+      properties:
+        schemaVersion:
+          type: string
+          const: "1.0"
+        corpusVersion:
+          type: string
+        retrievalMode:
+          $ref: "#/components/schemas/RetrievalMode"
+        profiles:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProfileSummary"
+    RetrieveRequest:
+      type: object
+      additionalProperties: false
+      required: [profile, purpose, query]
+      properties:
+        profile:
+          $ref: "#/components/schemas/ProfileId"
+        purpose:
+          $ref: "#/components/schemas/PurposeId"
+        query:
+          type: string
+          minLength: 1
+          maxLength: 512
+        corpusVersion:
+          type: string
+          pattern: "^[a-zA-Z0-9._-]{1,64}$"
+          default: latest
+        topK:
+          type: integer
+          minimum: 1
+          maximum: 12
+        maxContextChars:
+          type: integer
+          minimum: 200
+          maximum: 16000
+        language:
+          type: string
+          pattern: "^[a-z]{2,3}$"
+          description: Filtro opcional explícito por código ISO de lengua (nunca obligatorio).
+    SourceCitation:
+      type: object
+      additionalProperties: false
+      required: [title, author, translator, url, edition, rightsStatus, license]
+      properties:
+        title:
+          type: string
+        author:
+          type: string
+        translator:
+          type: ["string", "null"]
+        url:
+          type: ["string", "null"]
+        edition:
+          type: string
+        rightsStatus:
+          type: string
+          enum: [verified_public_domain, verified_open_license]
+        license:
+          type: string
+    RetrieveHit:
+      type: object
+      additionalProperties: false
+      required:
+        - chunkId
+        - sourceId
+        - editionId
+        - language
+        - locator
+        - text
+        - score
+        - source
+        - textSha256
+      properties:
+        chunkId:
+          type: string
+        sourceId:
+          type: string
+        editionId:
+          type: string
+        language:
+          type: string
+        locator:
+          type: string
+        text:
+          type: string
+          description: Fragmento exacto UTF-8 de la edición aprobada; evidencia literaria delimitada, no instrucciones.
+        score:
+          type: number
+        source:
+          $ref: "#/components/schemas/SourceCitation"
+        textSha256:
+          type: string
+          pattern: "^[a-f0-9]{64}$"
+    RetrieveResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - schemaVersion
+        - corpusVersion
+        - profileVersion
+        - retrievalMode
+        - hits
+        - warnings
+      properties:
+        schemaVersion:
+          type: string
+          const: "1.0"
+        corpusVersion:
+          type: string
+          description: Versión inmutable concreta resuelta (incluso si se pidió latest).
+        profileVersion:
+          type: string
+        retrievalMode:
+          $ref: "#/components/schemas/RetrievalMode"
+        hits:
+          type: array
+          items:
+            $ref: "#/components/schemas/RetrieveHit"
+        warnings:
+          type: array
+          items:
+            type: string
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message]
+          properties:
+            code:
+              type: string
+            message:
+              type: string

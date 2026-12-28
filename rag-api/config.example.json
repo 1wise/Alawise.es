@@ -1,0 +1,13 @@
+{
+  "ragUrl": "http://127.0.0.1:8787",
+  "bindHost": "127.0.0.1",
+  "port": 8787,
+  "indexDir": "./rag-index",
+  "corpusVersion": "2026-12-28-excalibur-v1",
+  "tokensFile": "/etc/alawise-rag/tokens.json",
+  "allowedIps": [
+    "127.0.0.1",
+    "::1"
+  ],
+  "requestTimeoutMs": 5000
+}

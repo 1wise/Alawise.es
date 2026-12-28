@@ -1,4 +1,4 @@
-export type BookLanguage = 'es' | 'en' | 'it' | 'fr' | 'la' | 'de' | 'ca';
+export type BookLanguage = 'es' | 'en' | 'it' | 'fr' | 'la' | 'de' | 'ca' | 'el' | 'ru' | 'ar' | 'zh';
 
 export type EditionRightsStatus =
   | 'verified_public_domain'
@@ -153,7 +153,7 @@ export interface SavedBookEdit {
   verifiedByUser: boolean;
 }
 
-export type AppView = 'home' | 'verifier' | 'book' | 'manifesto' | 'rag';
+export type AppView = 'home' | 'verifier' | 'book' | 'manifesto' | 'rag' | 'not-found';
 export type BookTab = 'read' | 'audit' | 'edit';
 
 export type RagChunkStrategy = 'paragraphs' | 'sections' | 'fixed';
@@ -239,10 +239,12 @@ export interface RagChunk {
   author: string;
   language: BookLanguage;
   section: string;
+  locator?: string;
   chunkIndex: number;
   totalBookChunks: number;
   edition: 'alawise' | 'original';
   text: string;
+  textSha256?: string;
   wordCount: number;
   estimatedTokens: number;
   sourceUrl?: string;

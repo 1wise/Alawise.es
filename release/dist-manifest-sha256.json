@@ -1,0 +1,786 @@
+{
+  "schema": "alawise-static-ovh-release-manifest-v1",
+  "packageName": "alawise-static",
+  "version": "1.2.0-beta.1",
+  "baseCommitRef": "de0c60530d9b58c7a63acdec9b1e8a333259513e",
+  "toolchain": {
+    "node": "v22.24.0",
+    "npm": "10.9.9",
+    "vite": "^8.3.0"
+  },
+  "zipArtifact": {
+    "filename": "alawise-static-ovh-v1.2.0-beta.1.zip",
+    "bytes": 5309302,
+    "sha256": "1a0a0b995cd01a726729919aa669ac4371848beab44bfc3d55e5e5133099fd76"
+  },
+  "distSummary": {
+    "fileCount": 134,
+    "totalBytes": 11367754,
+    "authorizedRoutesCount": 89,
+    "includesHtaccess": true,
+    "includes404Html": true
+  },
+  "authorizedRoutes": [
+    "1-s",
+    "a-los-pies-del-maestro",
+    "aesop-fables",
+    "bremen-town-musicians",
+    "codigo-de-hammurabi",
+    "de-imitatione-christi",
+    "dellarte-della-guerra",
+    "der-zauberlehrling",
+    "divina-comedia",
+    "divina-comedia/divina-commedia",
+    "divina-commedia",
+    "don-quijote-de-la-mancha",
+    "edipo-rey-oedipus-the-king",
+    "el-arte-de-la-guerra",
+    "el-camino-del-wise",
+    "el-camino-del-wise/the-tao-of-programming",
+    "el-camino-del-wise/the-way-of-the-wise",
+    "el-principe",
+    "el-profeta",
+    "ezequiel",
+    "fables-de-la-fontaine",
+    "fuentes",
+    "how-to-win-games-and-influence-destiny",
+    "how-to-win-games-and-influence-destiny-book-ii",
+    "how-to-win-games-and-influence-destiny/how-to-win-games-and-influence-destiny-book-ii",
+    "how-to-win-games-and-influence-destiny/the-book-of-changes",
+    "how-to-win-games-and-influence-destiny/the-masters-of-destiny",
+    "if-si",
+    "kalevalan-runot",
+    "kempis",
+    "kempis/de-imitatione-christi",
+    "les-fleurs-du-mal",
+    "libro/a-los-pies-del-maestro",
+    "libro/aesop-fables",
+    "libro/bremen-town-musicians",
+    "libro/codigo-de-hammurabi",
+    "libro/de-imitatione-christi",
+    "libro/dellarte-della-guerra",
+    "libro/der-zauberlehrling",
+    "libro/divina-comedia",
+    "libro/divina-commedia",
+    "libro/don-quijote-de-la-mancha",
+    "libro/edipo-rey-oedipus-the-king",
+    "libro/el-arte-de-la-guerra",
+    "libro/el-camino-del-wise",
+    "libro/el-principe",
+    "libro/el-profeta",
+    "libro/ezequiel",
+    "libro/fables-de-la-fontaine",
+    "libro/how-to-win-games-and-influence-destiny",
+    "libro/how-to-win-games-and-influence-destiny-book-ii",
+    "libro/if-si",
+    "libro/kalevalan-runot",
+    "libro/kempis",
+    "libro/les-fleurs-du-mal",
+    "libro/midsummer-nights-dream",
+    "libro/nostredame",
+    "libro/on-the-art-of-war",
+    "libro/rig-vedas",
+    "libro/silver-blaze",
+    "libro/the-book-of-changes",
+    "libro/the-emperors-new-clothes",
+    "libro/the-light-of-asia",
+    "libro/the-masters-of-destiny",
+    "libro/the-psychedelic-experience",
+    "libro/the-purloined-letter",
+    "libro/the-tao-of-programming",
+    "libro/the-way-of-the-wise",
+    "libro/through-the-looking-glass",
+    "manifiesto",
+    "midsummer-nights-dream",
+    "nostredame",
+    "on-the-art-of-war",
+    "on-the-art-of-war/dellarte-della-guerra",
+    "openminds-rag",
+    "rag",
+    "rig-vedas",
+    "silver-blaze",
+    "so",
+    "the-book-of-changes",
+    "the-emperors-new-clothes",
+    "the-light-of-asia",
+    "the-masters-of-destiny",
+    "the-psychedelic-experience",
+    "the-purloined-letter",
+    "the-tao-of-programming",
+    "the-way-of-the-wise",
+    "through-the-looking-glass",
+    "verificador"
+  ],
+  "files": [
+    {
+      "path": ".htaccess",
+      "bytes": 6501,
+      "sha256": "fb8dbfdb40351a2fe7a6a544173b8be80f76bc0fdccb1362751cf6849cf30378"
+    },
+    {
+      "path": "1-s/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "404.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "a-los-pies-del-maestro/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "aesop-fables/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "assets/index-B-pQbpsW.js",
+      "bytes": 701732,
+      "sha256": "a1dfbf59574245eec16929f253cec3a09f3306f647f4d642c672a270a800f735"
+    },
+    {
+      "path": "assets/index-BXddDzkh.css",
+      "bytes": 44349,
+      "sha256": "ef50186f868a1df776a042f93358698252ffa6ce8fe1da2bc76660f5c289a7d4"
+    },
+    {
+      "path": "books/1-s.json",
+      "bytes": 1712,
+      "sha256": "2a0af1838ce7934ceee8edc7d297c60de5390b9898271624f893c332e3020b2b"
+    },
+    {
+      "path": "books/a-los-pies-del-maestro.json",
+      "bytes": 37447,
+      "sha256": "19edfa5d77b037d7ac7c3300262392c33aea3c7a5ca2ff4d5e89b402f27b789e"
+    },
+    {
+      "path": "books/aesop-fables.json",
+      "bytes": 145090,
+      "sha256": "8f8b7108d9151feb114a2dee66833892d70d8f5ca2a96c9c6b2972423d7d4b17"
+    },
+    {
+      "path": "books/bremen-town-musicians.json",
+      "bytes": 7361,
+      "sha256": "36f99254b2fd911f00f44851e997cc68424896d0b8eee8ec34d02a3c5dfabaf9"
+    },
+    {
+      "path": "books/codigo-de-hammurabi.json",
+      "bytes": 58820,
+      "sha256": "f195dbd7b194940cf7d11a14fe325248a9f08769a397e14d450a95644214de8e"
+    },
+    {
+      "path": "books/de-imitatione-christi.json",
+      "bytes": 280187,
+      "sha256": "946a2168fd96c4717dabeba63854dc7a19a57c530caa299b6f10ec7abb23840e"
+    },
+    {
+      "path": "books/dellarte-della-guerra.json",
+      "bytes": 373603,
+      "sha256": "ad5bbd7af303647fb8f39a3cdb0945aedd1874b7804fd84fa58a716bebe9dfdd"
+    },
+    {
+      "path": "books/der-zauberlehrling.json",
+      "bytes": 3300,
+      "sha256": "c3c8dc67de418510920ad74e495ee292fe7614b9d95bb62d2263cda2c547e2bd"
+    },
+    {
+      "path": "books/divina-comedia.json",
+      "bytes": 582202,
+      "sha256": "5bd2fbd65bc9fc9f7a68a7e112032c4491063d10f0917d40c1ee50c0330fcbdb"
+    },
+    {
+      "path": "books/divina-commedia.json",
+      "bytes": 613372,
+      "sha256": "f93044eaf8add2a8fb8590effd93f5ccd2b30201beeaabb5eba56aeebca39f38"
+    },
+    {
+      "path": "books/don-quijote-de-la-mancha.json",
+      "bytes": 1047007,
+      "sha256": "e74aa2a893497a7745cad850cf3cd3153686982caae3d744cf9a098fd4815643"
+    },
+    {
+      "path": "books/edipo-rey-oedipus-the-king.json",
+      "bytes": 76041,
+      "sha256": "6f08ec90498c2332fedb153688a6dcc7c9ce862e3578197ee3b75619142a4924"
+    },
+    {
+      "path": "books/el-arte-de-la-guerra.json",
+      "bytes": 88203,
+      "sha256": "b7b35a4cd525f6367af0a8e719fe44abfe6c31cccfc088535c488307edf86c0b"
+    },
+    {
+      "path": "books/el-camino-del-wise.json",
+      "bytes": 92543,
+      "sha256": "1d453739079558073a0b3ac0c9dce4f007e08b39138362b536a949c2eba1af28"
+    },
+    {
+      "path": "books/el-principe.json",
+      "bytes": 202899,
+      "sha256": "a858c416a0177ad2f95a90932237a8411673311a792699bd80e18fb593e4af37"
+    },
+    {
+      "path": "books/el-profeta.json",
+      "bytes": 69247,
+      "sha256": "389f4c0b285c74bf09f89958e46743806a5bdf310c5a9059c95a91a445635f82"
+    },
+    {
+      "path": "books/ezequiel.json",
+      "bytes": 193209,
+      "sha256": "ff193143357f000aab1a948b64edad9563cce76a92d63f945865c6798ea38a03"
+    },
+    {
+      "path": "books/fables-de-la-fontaine.json",
+      "bytes": 44325,
+      "sha256": "b28e82e2700845075f444993f4a3e8c843696e525287587b6668872244191827"
+    },
+    {
+      "path": "books/how-to-win-games-and-influence-destiny-book-ii.json",
+      "bytes": 20546,
+      "sha256": "5f4b89d1f6dffe8a01fa3b7429288dd07ddaeb091f2c8dd0c0733733de6155db"
+    },
+    {
+      "path": "books/how-to-win-games-and-influence-destiny.json",
+      "bytes": 22858,
+      "sha256": "a9145a10bba2449dac7ddf8d8d1570e7796121f23bbe27e855af626f035e0e21"
+    },
+    {
+      "path": "books/if-si.json",
+      "bytes": 3739,
+      "sha256": "dcdca8a90a87067f40c0035f24b9938ba07fcadee6caf54013531a97746da907"
+    },
+    {
+      "path": "books/kalevalan-runot.json",
+      "bytes": 782702,
+      "sha256": "6720059754b4048122b40dd9ce912740054d0283d1f5acdc4e93f2c14572c507"
+    },
+    {
+      "path": "books/kempis.json",
+      "bytes": 311359,
+      "sha256": "615733524cbc2c456e48ae12b3d6bfbfb02a34d91b3302867cbf71a9b428429a"
+    },
+    {
+      "path": "books/les-fleurs-du-mal.json",
+      "bytes": 152490,
+      "sha256": "f5dfdc62a7a47c4b9dd7af1fd2cdc0398608cf6634358eb5ccfaef1cf11caaa1"
+    },
+    {
+      "path": "books/midsummer-nights-dream.json",
+      "bytes": 103673,
+      "sha256": "174e4c9b9da8f522c0d995afef51717630288c71dc0dcadfa8958284f4f207b0"
+    },
+    {
+      "path": "books/nostredame.json",
+      "bytes": 176665,
+      "sha256": "fef54666570688c190bb032d7038ba02ce1bf87d7a033afaca1ec7620f630adc"
+    },
+    {
+      "path": "books/on-the-art-of-war.json",
+      "bytes": 384718,
+      "sha256": "70859fc345313fc836d17ab093f763a0a837c0be631effb77ae70e6bafb05225"
+    },
+    {
+      "path": "books/rig-vedas.json",
+      "bytes": 1760602,
+      "sha256": "f04ad483f1ed7ebb0c7ba39f3fe4c49dda425c1fa614c51e2443ef497cb37ca9"
+    },
+    {
+      "path": "books/silver-blaze.json",
+      "bytes": 54926,
+      "sha256": "041abdbf5a4cd9b9a30523f25f2a4ed1a1cb80d281e44505ff1871bc86c9baf7"
+    },
+    {
+      "path": "books/the-book-of-changes.json",
+      "bytes": 15270,
+      "sha256": "b43ae7448d04007a36de09367b96ba0847d673a0b02eb043edb31327dfc6067f"
+    },
+    {
+      "path": "books/the-emperors-new-clothes.json",
+      "bytes": 11474,
+      "sha256": "f65fd152c1628c2ab0326b23e6fbb77b42f9fe3f60a319ae602e233af89342ad"
+    },
+    {
+      "path": "books/the-light-of-asia.json",
+      "bytes": 207579,
+      "sha256": "d85dfbec44c7726c84fb37fa0f643802f28db8b260c0dbfbee9759b749a4d735"
+    },
+    {
+      "path": "books/the-masters-of-destiny.json",
+      "bytes": 39669,
+      "sha256": "71e49acd0a51bb521fc6424e3af2c9c389784de88829c230d3aaf3cb2648745c"
+    },
+    {
+      "path": "books/the-psychedelic-experience.json",
+      "bytes": 204856,
+      "sha256": "b89a74f126d4d0839d9c6496ac6b1c75ad52ab249c4b5a3404d133d617e5a241"
+    },
+    {
+      "path": "books/the-purloined-letter.json",
+      "bytes": 42502,
+      "sha256": "59cbc43908ef7ab957756604387eb6c8cd0b54de5033143989fc2e3b3e47e16a"
+    },
+    {
+      "path": "books/the-tao-of-programming.json",
+      "bytes": 28758,
+      "sha256": "c00faac3cb61e1b709392662e3ffd1f56b9a69787f25a216d215bc943fa9e77c"
+    },
+    {
+      "path": "books/the-way-of-the-wise.json",
+      "bytes": 67403,
+      "sha256": "f7aa7cb21829d64edd25a09303fe6ce1f3f5469f93d3539992224f3223fcc2b0"
+    },
+    {
+      "path": "books/through-the-looking-glass.json",
+      "bytes": 174325,
+      "sha256": "770908890616edc87eaf1b0c15347a9021882c63b5c0c254b0f064440d4f4e47"
+    },
+    {
+      "path": "bremen-town-musicians/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "codigo-de-hammurabi/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "de-imitatione-christi/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "dellarte-della-guerra/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "der-zauberlehrling/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "divina-comedia/divina-commedia/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "divina-comedia/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "divina-commedia/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "don-quijote-de-la-mancha/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "edipo-rey-oedipus-the-king/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "el-arte-de-la-guerra/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "el-camino-del-wise/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "el-camino-del-wise/the-tao-of-programming/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "el-camino-del-wise/the-way-of-the-wise/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "el-principe/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "el-profeta/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "ezequiel/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "fables-de-la-fontaine/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "fuentes/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "how-to-win-games-and-influence-destiny/how-to-win-games-and-influence-destiny-book-ii/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "how-to-win-games-and-influence-destiny/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "how-to-win-games-and-influence-destiny/the-book-of-changes/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "how-to-win-games-and-influence-destiny/the-masters-of-destiny/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "how-to-win-games-and-influence-destiny-book-ii/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "if-si/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "kalevalan-runot/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "kempis/de-imitatione-christi/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "kempis/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "les-fleurs-du-mal/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/a-los-pies-del-maestro/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/aesop-fables/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/bremen-town-musicians/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/codigo-de-hammurabi/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/de-imitatione-christi/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/dellarte-della-guerra/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/der-zauberlehrling/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/divina-comedia/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/divina-commedia/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/don-quijote-de-la-mancha/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/edipo-rey-oedipus-the-king/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/el-arte-de-la-guerra/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/el-camino-del-wise/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/el-principe/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/el-profeta/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/ezequiel/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/fables-de-la-fontaine/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/how-to-win-games-and-influence-destiny/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/how-to-win-games-and-influence-destiny-book-ii/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/if-si/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/kalevalan-runot/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/kempis/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/les-fleurs-du-mal/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/midsummer-nights-dream/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/nostredame/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/on-the-art-of-war/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/rig-vedas/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/silver-blaze/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/the-book-of-changes/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/the-emperors-new-clothes/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/the-light-of-asia/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/the-masters-of-destiny/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/the-psychedelic-experience/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/the-purloined-letter/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/the-tao-of-programming/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/the-way-of-the-wise/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "libro/through-the-looking-glass/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "manifiesto/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "midsummer-nights-dream/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "nostredame/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "on-the-art-of-war/dellarte-della-guerra/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "on-the-art-of-war/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "openminds-rag/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "rag/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "rig-vedas/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "silver-blaze/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "so/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "src/assets/images/alawise_editorial_plate_1797132250738.jpg",
+      "bytes": 811792,
+      "sha256": "8e4dd64e60b0f50a3184dcec16c756485e8c5e760abd9f9182d846bb626b9217"
+    },
+    {
+      "path": "src/assets/images/alawise_forest_banner_1797132230672.jpg",
+      "bytes": 1171185,
+      "sha256": "cb96d6579f7bac3f0c1e5e5b7be7daff05af38062b012f528f45f9515c7b7a79"
+    },
+    {
+      "path": "the-book-of-changes/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "the-emperors-new-clothes/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "the-light-of-asia/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "the-masters-of-destiny/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "the-psychedelic-experience/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "the-purloined-letter/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "the-tao-of-programming/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "the-way-of-the-wise/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "through-the-looking-glass/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    },
+    {
+      "path": "verificador/index.html",
+      "bytes": 1643,
+      "sha256": "b3c3ca96e4548311bd873c30eb72a005523f012bf6449e68d6f0b4fe29b6ab78"
+    }
+  ]
+}

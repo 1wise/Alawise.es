@@ -38,13 +38,14 @@ const SAMPLE_BOOKS = [
   },
   {
     slug: 'fables-de-la-fontaine',
-    title: 'Fables de La Fontaine (Tome I)',
+    title: 'Fables de La Fontaine — Livre I',
     author: 'Jean de La Fontaine',
     language: 'fr' as const,
     sourceUrl: 'https://www.gutenberg.org/ebooks/17941',
-    editionLabel: 'Edición francesa histórica (1668–1694) · Project Gutenberg #17941',
+    editionLabel:
+      'Livre I íntegro (Fables I–XXII, hasta Le Chêne et le Roseau; texto francés 1668) · Project Gutenberg #17941',
     rightsStatus: 'verified_public_domain' as const,
-    licenseLabel: 'Dominio público (1668–1694)',
+    licenseLabel: 'Dominio público (Livre I, 1668)',
   },
 ];
 

@@ -384,17 +384,19 @@ export const T42_LIBRARY_EXPANSION: T42ExpansionEntry[] = [
   {
     id: 'la-fontaine-fables',
     slug: 'fables-de-la-fontaine',
-    title: 'Fables de La Fontaine (Tome I)',
+    title: 'Fables de La Fontaine — Livre I',
     author: 'Jean de La Fontaine',
     language: 'fr',
     disciplines: ['penetration', 'systems'],
     pedagogicalMotif:
-      'Le Loup et l’Agneau (autoridad vs. prueba), Le Corbeau et le Renard (adulación e ingeniería social ficticia), Le Lion et le Rat (cooperación).',
-    editionLabel: 'Edición francesa histórica (1668–1694) · Project Gutenberg #17941',
+      'Livre I íntegro (Fables I–XXII, hasta Le Chêne et le Roseau): Le Loup et l’Agneau como pieza central (autoridad vs. prueba), Le Corbeau et le Renard (adulación) y Le Chêne et le Roseau.',
+    editionLabel:
+      'Livre I íntegro (Fables I–XXII, hasta Le Chêne et le Roseau; texto francés 1668) · Project Gutenberg #17941',
     sourceUrl: 'https://www.gutenberg.org/ebooks/17941',
     secondaryUrl: 'https://www.loc.gov/item/2021666944/',
     rightsStatus: 'verified_public_domain',
-    editorialNote: 'Incorporada al catálogo en texto original francés de dominio público.',
+    editorialNote:
+      'Incorporada únicamente como Livre I (no el tomo completo); conserva Le Loup et l’Agneau como pieza central.',
   },
   {
     id: 'aesop-fables-1919',
@@ -419,11 +421,14 @@ export const T42_LIBRARY_EXPANSION: T42ExpansionEntry[] = [
     disciplines: ['transversal', 'data', 'monitor', 'penetration'],
     pedagogicalMotif:
       'Eje dramático transversal: investigación que obliga a revisar el propio marco, testigos contradictorios y responsabilidad de la autoridad. Nota contextual: abstraer para público joven.',
-    editionLabel: 'Traducción histórica F. Storr (1912) · Project Gutenberg #31',
+    editionLabel:
+      'Oedipus the King (primera tragedia de la trilogía tebana; trad. F. Storr, 1912, extraída del volumen de tres obras) · Project Gutenberg #31',
     sourceUrl: 'https://www.gutenberg.org/ebooks/31',
-    secondaryUrl: 'https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0011.tlg004.perseus-eng2/',
+    secondaryUrl:
+      'https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0011.tlg004.perseus-eng2/',
     rightsStatus: 'verified_public_domain',
-    editorialNote: 'Incorporada al catálogo (primera obra íntegra de la trilogía, edición 1912).',
+    editorialNote:
+      'Incorporada únicamente la primera obra (Oedipus the King), distinguida del volumen de la trilogía completa.',
   },
   {
     id: 'carroll-looking-glass',
@@ -542,5 +547,37 @@ export const T42_LIBRARY_EXPANSION: T42ExpansionEntry[] = [
     rightsStatus: 'reference_only',
     editorialNote:
       'Referencia bibliográfica hasta separar edición histórica del aparato crítico contemporáneo.',
+  },
+  {
+    id: 'estala-edipo-tirano-1793',
+    slug: null,
+    title: 'Edipo tirano (traducción castellana histórica, 1793)',
+    author: 'Sófocles (trad. Pedro Estala, 1793)',
+    language: 'es',
+    disciplines: ['transversal', 'data', 'penetration'],
+    pedagogicalMotif:
+      'Candidata para futura edición paralela castellana de Edipo Rey; no sustituye la edición F. Storr (1912) ya verificada.',
+    editionLabel: 'Pedro Estala (1793) · Biblioteca Virtual Miguel de Cervantes · Solo referencia',
+    sourceUrl:
+      'https://www.cervantesvirtual.com/obra/edipo-tirano-tragedia-de-sofocles-traducida-del-griego-en-verso-castellano-con-un-discurso-preliminar-sobre-la-tragedia-antigua-y-moderna-por-don-pedro-estala-1202566/',
+    rightsStatus: 'reference_only',
+    editorialNote:
+      'La reproducción digital tiene condiciones propias; revisar derechos antes de extraer o exportar texto.',
+  },
+  {
+    id: 'llorente-la-fontaine-1885',
+    slug: null,
+    title: 'Fábulas de La Fontaine (traducción castellana, Barcelona, 1885)',
+    author: 'Jean de La Fontaine (trad. Teodoro Llorente, 1885)',
+    language: 'es',
+    disciplines: ['penetration', 'systems'],
+    pedagogicalMotif:
+      'Candidata histórica castellana paralela a Fables de La Fontaine — Livre I.',
+    editionLabel:
+      'Teodoro Llorente (Barcelona, 1885) · Biblioteca Virtual Miguel de Cervantes · Solo referencia',
+    sourceUrl: 'https://www.cervantesvirtual.com/obra/fabulas-de-la-fontaine-1225366/',
+    rightsStatus: 'reference_only',
+    editorialNote:
+      'Cotejar páginas y condiciones de reproducción antes de extraer o incorporar el texto.',
   },
 ];

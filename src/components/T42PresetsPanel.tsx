@@ -314,8 +314,8 @@ export function T42PresetsPanel({
               <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
             )}
             <span>
-              Biblioteca de ampliación AlaWise × T42 (9 obras verificadas incorporadas · 2 referencias
-              pendientes de facsímil)
+              Biblioteca de ampliación AlaWise × T42 (9 obras verificadas incorporadas · 4 referencias
+              bibliográficas pendientes de cotejo)
             </span>
           </button>
         </div>

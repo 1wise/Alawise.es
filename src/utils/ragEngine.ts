@@ -16,21 +16,40 @@ import {
   T42_CATALOG_REF,
   T42_VERSION,
 } from '../data/t42Catalog';
-import { extractChapters } from './alawiseEngine';
 import { canonicalJsonStringify, sha256Hex } from './sha256';
+import {
+  chunkBookText,
+  countWords,
+  estimateTokensFromWords,
+  filterIndexableSlugs,
+  getEffectiveSourceReview,
+  isSourceRedistributable,
+  NEVER_INDEX_SLUGS,
+  normalizeForUnicodeSearch,
+  searchRagChunks,
+  tokenizeForSearch,
+} from './ragCore';
+
+export {
+  chunkBookText,
+  countWords,
+  estimateTokensFromWords,
+  filterIndexableSlugs,
+  getEffectiveSourceReview,
+  isSourceRedistributable,
+  NEVER_INDEX_SLUGS,
+  normalizeForUnicodeSearch,
+  searchRagChunks,
+  tokenizeForSearch,
+};
+export type { ChunkableBookInput, ChunkingOptions, SearchRagOptions } from './ragCore';
 
 export const DEFAULT_OPENMINDS_PROMPT =
   'Eres un modelo OpenMinds de Alawise.es, actúa en consecuencia.';
 
 export const RAG_PACKAGE_SCHEMA = 'alawise-openminds-rag-package-v2';
 export const RAG_PACKAGE_SCHEMA_VERSION = '2.0.0';
-export const RAG_CORPUS_VERSION = '2026-12-27-t42-expansion-v1';
-
-/**
- * Hard exclusion guard: presentation/contact/contributions page (`1-s`) NEVER enters
- * any RAG corpus, chunk, index, or export package — even if requested explicitly.
- */
-export const NEVER_INDEX_SLUGS = new Set<string>(['1-s']);
+export const RAG_CORPUS_VERSION = '2026-12-28-excalibur-v1';
 
 export const DEFAULT_RAG_SLUGS: string[] = [
   'el-camino-del-wise',
@@ -147,17 +166,6 @@ export interface CorpusPreset {
   resolveSlugs: (manifest: BookManifestItem[]) => string[];
 }
 
-export function filterIndexableSlugs(slugs: string[]): string[] {
-  const seen = new Set<string>();
-  const out: string[] = [];
-  for (const slug of slugs) {
-    if (!slug || NEVER_INDEX_SLUGS.has(slug) || seen.has(slug)) continue;
-    seen.add(slug);
-    out.push(slug);
-  }
-  return out;
-}
-
 export const CORPUS_PRESETS: CorpusPreset[] = [
   {
     id: 'nucleo-openminds',
@@ -231,69 +239,6 @@ export const RIGHTS_STATUS_LABELS: Record<EditionRightsStatus, string> = {
   reference_only: 'Solo referencia bibliográfica',
 };
 
-export function getEffectiveSourceReview(
-  book: Pick<
-    BookManifestItem,
-    'slug' | 'title' | 'author' | 'sourceUrl' | 'editionLabel' | 'rightsStatus' | 'licenseLabel'
-  >,
-  overrides?: Record<string, SourceEditionReview>
-): SourceEditionReview {
-  if (NEVER_INDEX_SLUGS.has(book.slug)) {
-    return {
-      slug: book.slug,
-      rightsStatus: 'reference_only',
-      editionLabel: 'Página institucional y de créditos (/1-s/) — excluida de RAG',
-      licenseLabel: 'Uso informativo de presentación; excluido de exportación RAG',
-      sourceUrl: book.sourceUrl,
-      reviewedAt: null,
-      changesSummary: 'Excluido permanentemente de corpus e índices RAG.',
-    };
-  }
-
-  const override = overrides?.[book.slug];
-  if (override) {
-    return {
-      ...override,
-      slug: book.slug,
-      sourceUrl: override.sourceUrl || book.sourceUrl,
-    };
-  }
-
-  if (book.rightsStatus === 'verified_public_domain' || book.rightsStatus === 'verified_open_license') {
-    return {
-      slug: book.slug,
-      rightsStatus: book.rightsStatus,
-      editionLabel: book.editionLabel || `Edición histórica verificada (${book.title})`,
-      licenseLabel: book.licenseLabel || 'Dominio público verificado',
-      sourceUrl: book.sourceUrl,
-      reviewedAt: '2026-12-27',
-      changesSummary: 'Texto limpio en UTF-8 con atribución de edición histórica conservada.',
-    };
-  }
-
-  return {
-    slug: book.slug,
-    rightsStatus: book.rightsStatus ?? 'pending_review',
-    editionLabel:
-      book.editionLabel ||
-      'Edición del archivo alawise.es (pendiente de cotejo de edición y traducción)',
-    licenseLabel:
-      book.licenseLabel ||
-      'Pendiente de verificación de derechos de edición/traducción (no hereda CC BY-NC-SA global)',
-    sourceUrl: book.sourceUrl,
-    reviewedAt: null,
-    changesSummary: 'Extracción limpia sin WordPress; pendiente de validación de edición para redistribución.',
-  };
-}
-
-export function isSourceRedistributable(review: Pick<SourceEditionReview, 'slug' | 'rightsStatus'>): boolean {
-  if (NEVER_INDEX_SLUGS.has(review.slug)) return false;
-  return (
-    review.rightsStatus === 'verified_public_domain' ||
-    review.rightsStatus === 'verified_open_license'
-  );
-}
-
 const CAUTION_DIRECTIVES: Record<number, string> = {
   1: 'Explora hipótesis libremente, señalando cuándo una idea es especulativa.',
   2: 'Equilibra exploración creativa con verificación básica de supuestos.',
@@ -336,10 +281,6 @@ const LANGUAGE_DIRECTIVES: Record<RagConfig['responseLanguage'], string> = {
 
 function clampScale(n: number): number {
   return Math.max(1, Math.min(5, Math.round(n)));
-}
-
-export function estimateTokensFromWords(wordCount: number): number {
-  return Math.max(0, Math.ceil(wordCount * 1.33));
 }
 
 export function composeOpenMindsSystemPrompt(
@@ -418,316 +359,7 @@ export function composeOpenMindsSystemPrompt(
   return lines.join('\n');
 }
 
-function countWords(text: string): number {
-  const trimmed = text.trim();
-  if (!trimmed) return 0;
-  return trimmed.split(/\s+/).length;
-}
-
-function getTailWords(text: string, wordCount: number): string {
-  if (wordCount <= 0) return '';
-  const words = text.trim().split(/\s+/);
-  if (words.length <= wordCount) return text.trim();
-  return words.slice(words.length - wordCount).join(' ');
-}
-
-function splitLongTextByWords(text: string, maxWords: number, overlapWords: number): string[] {
-  const words = text.trim().split(/\s+/).filter(Boolean);
-  if (words.length <= maxWords) return [words.join(' ')];
-
-  const safeMax = Math.max(40, maxWords);
-  const safeOverlap = Math.max(0, Math.min(overlapWords, Math.floor(safeMax * 0.6)));
-  const step = Math.max(1, safeMax - safeOverlap);
-
-  const pieces: string[] = [];
-  for (let start = 0; start < words.length; start += step) {
-    const end = Math.min(words.length, start + safeMax);
-    pieces.push(words.slice(start, end).join(' '));
-    if (end >= words.length) break;
-  }
-  return pieces;
-}
-
-export function chunkBookText(
-  doc: Pick<
-    BookDocument,
-    'slug' | 'title' | 'author' | 'language' | 'sourceUrl' | 'editionLabel' | 'rightsStatus' | 'licenseLabel'
-  >,
-  text: string,
-  config: Pick<
-    RagConfig,
-    'chunkStrategy' | 'chunkSizeWords' | 'chunkOverlapWords' | 'includeMetadataHeader' | 'useAlawiseEdition'
-  >,
-  sourceReview?: SourceEditionReview
-): RagChunk[] {
-  if (NEVER_INDEX_SLUGS.has(doc.slug)) {
-    return [];
-  }
-
-  const maxWords = Math.max(60, Math.min(1200, Math.round(config.chunkSizeWords)));
-  const overlapWords = Math.max(
-    0,
-    Math.min(Math.round(config.chunkOverlapWords), Math.floor(maxWords * 0.5))
-  );
-  const edition: 'alawise' | 'original' = config.useAlawiseEdition ? 'alawise' : 'original';
-
-  const paragraphs = text
-    .split(/\n\n+/)
-    .map((p) => p.trim())
-    .filter(Boolean);
-  if (paragraphs.length === 0) return [];
-
-  const chapters = extractChapters(text);
-  const chapterByPara = new Map<number, string>();
-  for (const ch of chapters) {
-    chapterByPara.set(ch.paragraphIndex, ch.title);
-  }
-
-  const rawUnits: { section: string; body: string }[] = [];
-
-  if (config.chunkStrategy === 'fixed') {
-    const pieces = splitLongTextByWords(paragraphs.join('\n\n'), maxWords, overlapWords);
-    pieces.forEach((piece, idx) => {
-      rawUnits.push({
-        section: `Fragmento ${idx + 1}`,
-        body: piece,
-      });
-    });
-  } else if (config.chunkStrategy === 'sections') {
-    let currentSection = 'Inicio';
-    let sectionBuffer: string[] = [];
-
-    const flushSection = () => {
-      if (sectionBuffer.length === 0) return;
-      const joined = sectionBuffer.join('\n\n');
-      if (countWords(joined) <= maxWords) {
-        rawUnits.push({ section: currentSection, body: joined });
-      } else {
-        let subParas: string[] = [];
-        let subWords = 0;
-        for (const para of sectionBuffer) {
-          const pw = countWords(para);
-          if (pw > maxWords) {
-            if (subParas.length > 0) {
-              rawUnits.push({ section: currentSection, body: subParas.join('\n\n') });
-              subParas = [];
-              subWords = 0;
-            }
-            for (const piece of splitLongTextByWords(para, maxWords, overlapWords)) {
-              rawUnits.push({ section: currentSection, body: piece });
-            }
-            continue;
-          }
-          if (subWords + pw > maxWords && subParas.length > 0) {
-            const emitted = subParas.join('\n\n');
-            rawUnits.push({ section: currentSection, body: emitted });
-            const overlapPrefix = overlapWords > 0 ? getTailWords(emitted, overlapWords) : '';
-            subParas = overlapPrefix ? [overlapPrefix, para] : [para];
-            subWords = countWords(subParas.join(' '));
-          } else {
-            subParas.push(para);
-            subWords += pw;
-          }
-        }
-        if (subParas.length > 0) {
-          rawUnits.push({ section: currentSection, body: subParas.join('\n\n') });
-        }
-      }
-      sectionBuffer = [];
-    };
-
-    for (let i = 0; i < paragraphs.length; i++) {
-      const anchor = chapterByPara.get(i);
-      if (anchor) {
-        flushSection();
-        currentSection = anchor;
-      }
-      sectionBuffer.push(paragraphs[i]);
-    }
-    flushSection();
-  } else {
-    let activeSection = 'Inicio';
-    let bufferSection = 'Inicio';
-    let buffer: string[] = [];
-    let bufferWords = 0;
-
-    for (let i = 0; i < paragraphs.length; i++) {
-      const anchor = chapterByPara.get(i);
-      if (anchor) {
-        activeSection = anchor;
-        if (buffer.length === 0) bufferSection = anchor;
-      }
-
-      const para = paragraphs[i];
-      const pw = countWords(para);
-
-      if (pw > maxWords) {
-        if (buffer.length > 0) {
-          rawUnits.push({ section: bufferSection, body: buffer.join('\n\n') });
-          buffer = [];
-          bufferWords = 0;
-        }
-        for (const piece of splitLongTextByWords(para, maxWords, overlapWords)) {
-          rawUnits.push({ section: activeSection, body: piece });
-        }
-        bufferSection = activeSection;
-        continue;
-      }
-
-      if (bufferWords + pw > maxWords && buffer.length > 0) {
-        const emitted = buffer.join('\n\n');
-        rawUnits.push({ section: bufferSection, body: emitted });
-        const overlapPrefix = overlapWords > 0 ? getTailWords(emitted, overlapWords) : '';
-        bufferSection = activeSection;
-        buffer = overlapPrefix ? [overlapPrefix, para] : [para];
-        bufferWords = countWords(buffer.join(' '));
-      } else {
-        if (buffer.length === 0) bufferSection = activeSection;
-        buffer.push(para);
-        bufferWords += pw;
-      }
-    }
-
-    if (buffer.length > 0) {
-      rawUnits.push({ section: bufferSection, body: buffer.join('\n\n') });
-    }
-  }
-
-  const total = rawUnits.length;
-  const resolvedSourceUrl = sourceReview?.sourceUrl ?? doc.sourceUrl;
-  const resolvedEditionLabel = sourceReview?.editionLabel ?? doc.editionLabel;
-  const resolvedRights = sourceReview?.rightsStatus ?? doc.rightsStatus ?? 'pending_review';
-  const resolvedLicense = sourceReview?.licenseLabel ?? doc.licenseLabel;
-
-  return rawUnits.map((unit, idx) => {
-    const header = config.includeMetadataHeader
-      ? `[Obra: ${doc.title} | Autor: ${doc.author} | Sección: ${unit.section}]\n`
-      : '';
-    const fullText = `${header}${unit.body}`;
-    const wc = countWords(fullText);
-    return {
-      id: `${doc.slug}#${idx + 1}`,
-      slug: doc.slug,
-      title: doc.title,
-      author: doc.author,
-      language: doc.language,
-      section: unit.section,
-      chunkIndex: idx + 1,
-      totalBookChunks: total,
-      edition,
-      text: fullText,
-      wordCount: wc,
-      estimatedTokens: estimateTokensFromWords(wc),
-      sourceUrl: resolvedSourceUrl,
-      editionLabel: resolvedEditionLabel,
-      rightsStatus: resolvedRights,
-      licenseLabel: resolvedLicense,
-    };
-  });
-}
-
-const STOPWORDS = new Set([
-  // Spanish
-  'el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas', 'de', 'del', 'al', 'a', 'en', 'con',
-  'por', 'para', 'sin', 'sobre', 'entre', 'hacia', 'hasta', 'desde', 'que', 'como', 'cuando',
-  'donde', 'quien', 'cual', 'cuyo', 'pero', 'mas', 'sino', 'aunque', 'porque', 'pues', 'si',
-  'no', 'ni', 'o', 'u', 'y', 'e', 'es', 'son', 'era', 'fue', 'ser', 'estar', 'esta', 'este',
-  'estos', 'estas', 'eso', 'esa', 'ese', 'su', 'sus', 'mi', 'mis', 'tu', 'tus', 'se', 'lo',
-  'le', 'les', 'me', 'te', 'nos', 'muy', 'todo', 'toda', 'todos', 'todas', 'hay', 'han',
-  // English
-  'the', 'and', 'for', 'that', 'with', 'this', 'from', 'into', 'are', 'was', 'were', 'been',
-  'have', 'has', 'had', 'not', 'but', 'you', 'your', 'they', 'their', 'his', 'her', 'its',
-  'our', 'will', 'would', 'can', 'could', 'should', 'what', 'when', 'where', 'which', 'who',
-  'how', 'about', 'than', 'then', 'there', 'here', 'also', 'only',
-  // French & German common function words
-  'le', 'les', 'des', 'du', 'au', 'aux', 'et', 'ou', 'est', 'sont', 'dans', 'par', 'pour',
-  'sur', 'avec', 'sans', 'qui', 'que', 'une', 'der', 'die', 'das', 'und', 'ein', 'eine',
-  'ist', 'sind', 'von', 'mit', 'auf', 'fur', 'nicht',
-]);
-
-export function tokenizeForSearch(input: string): string[] {
-  const normalized = input
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
-  const tokens = normalized.match(/[a-z0-9]{2,}/g) ?? [];
-  const filtered = tokens.filter((t) => !STOPWORDS.has(t));
-  return filtered.length > 0 ? filtered : tokens;
-}
-
-/**
- * BM25-inspired client-side retrieval simulator over chunked Alawise corpus.
- */
-export function searchRagChunks(
-  chunks: RagChunk[],
-  query: string,
-  topK: number
-): RagRetrievalHit[] {
-  const safeChunks = chunks.filter((c) => !NEVER_INDEX_SLUGS.has(c.slug));
-  const queryTerms = Array.from(new Set(tokenizeForSearch(query)));
-  if (queryTerms.length === 0 || safeChunks.length === 0) return [];
-
-  const k1 = 1.5;
-  const b = 0.75;
-  const N = safeChunks.length;
-  const avgLen =
-    safeChunks.reduce((acc, c) => acc + Math.max(1, c.wordCount), 0) / Math.max(1, N);
-
-  const docFreq = new Map<string, number>();
-  const chunkTokensCache: { tf: Map<string, number>; headerTokens: Set<string>; len: number }[] =
-    safeChunks.map((chunk) => {
-      const toks = tokenizeForSearch(chunk.text);
-      const tf = new Map<string, number>();
-      for (const tok of toks) {
-        tf.set(tok, (tf.get(tok) ?? 0) + 1);
-      }
-      const headerTokens = new Set(
-        tokenizeForSearch(`${chunk.title} ${chunk.author} ${chunk.section}`)
-      );
-      for (const term of queryTerms) {
-        if (tf.has(term) || headerTokens.has(term)) {
-          docFreq.set(term, (docFreq.get(term) ?? 0) + 1);
-        }
-      }
-      return { tf, headerTokens, len: Math.max(1, toks.length) };
-    });
-
-  const hits: RagRetrievalHit[] = [];
-
-  for (let i = 0; i < safeChunks.length; i++) {
-    const chunk = safeChunks[i];
-    const { tf, headerTokens, len } = chunkTokensCache[i];
-    let score = 0;
-    const matchedTerms: string[] = [];
-
-    for (const term of queryTerms) {
-      const freq = tf.get(term) ?? 0;
-      const inHeader = headerTokens.has(term);
-      if (freq === 0 && !inHeader) continue;
-
-      matchedTerms.push(term);
-      const df = docFreq.get(term) ?? 1;
-      const idf = Math.log(1 + (N - df + 0.5) / (df + 0.5));
-      const tfNorm =
-        freq > 0 ? (freq * (k1 + 1)) / (freq + k1 * (1 - b + (b * len) / avgLen)) : 0;
-      score += idf * tfNorm + (inHeader ? idf * 0.65 : 0);
-    }
-
-    if (score > 0) {
-      if (matchedTerms.length > 1) {
-        score *= 1 + 0.15 * (matchedTerms.length - 1);
-      }
-      hits.push({
-        chunk,
-        score: Number(score.toFixed(3)),
-        matchedTerms,
-      });
-    }
-  }
-
-  hits.sort((a, bHit) => bHit.score - a.score || a.chunk.chunkIndex - bHit.chunk.chunkIndex);
-  return hits.slice(0, Math.max(1, topK));
-}
+// Chunking, Unicode tokenization, and deterministic BM25 retrieval are delegated to ./ragCore.ts
 
 export interface AssemblePromptOptions {
   maxContextChars?: number;

@@ -5,6 +5,7 @@ import { ForestBanner } from './components/ForestBanner';
 import { HomeView } from './components/HomeView';
 import { LibrarySidebar } from './components/LibrarySidebar';
 import { ManifestoView } from './components/ManifestoView';
+import { NotFoundView } from './components/NotFoundView';
 import { RagStudioView } from './components/RagStudioView';
 import { SiteHeader } from './components/SiteHeader';
 import { VerifierView } from './components/VerifierView';
@@ -17,6 +18,11 @@ import type {
   SavedBookEdit,
   SourceEditionReview,
 } from './types/books';
+import {
+  buildPathnameForRoute,
+  getDocumentTitleForRoute,
+  parseAppRoute,
+} from './utils/routing';
 import {
   deleteBookEdit,
   loadInitialTheme,
@@ -31,58 +37,12 @@ import {
   saveTheme,
 } from './utils/storage';
 
-interface RouteState {
-  view: AppView;
-  slug: string;
-}
-
-function parseRouteFromPathname(pathname: string): RouteState {
-  const clean = pathname.replace(/\/+$/, '') || '/';
-  if (clean === '/1-s' || clean === '/manifiesto') {
-    return { view: 'manifesto', slug: 'el-camino-del-wise' };
-  }
-  if (clean === '/rag' || clean === '/openminds-rag') {
-    return { view: 'rag', slug: 'el-camino-del-wise' };
-  }
-  if (clean === '/fuentes' || clean === '/verificador') {
-    return { view: 'verifier', slug: 'el-camino-del-wise' };
-  }
-  if (clean.startsWith('/libro/')) {
-    const slug = decodeURIComponent(clean.slice('/libro/'.length));
-    if (slug === '1-s') return { view: 'manifesto', slug: 'el-camino-del-wise' };
-    if (BOOKS_MANIFEST.some((b) => b.slug === slug)) {
-      return { view: 'book', slug };
-    }
-  }
-  // Support direct legacy alawise.es/<slug>/ paths
-  const bareSlug = decodeURIComponent(clean.slice(1));
-  if (bareSlug && bareSlug !== '1-s' && BOOKS_MANIFEST.some((b) => b.slug === bareSlug)) {
-    return { view: 'book', slug: bareSlug };
-  }
-  return { view: 'home', slug: 'el-camino-del-wise' };
-}
-
-function buildPathnameForRoute(view: AppView, slug: string): string {
-  switch (view) {
-    case 'manifesto':
-      return '/1-s/';
-    case 'rag':
-      return '/rag';
-    case 'verifier':
-      return '/fuentes';
-    case 'book':
-      return `/libro/${encodeURIComponent(slug)}`;
-    case 'home':
-    default:
-      return '/';
-  }
-}
-
 export default function App() {
-  const initialRoute = parseRouteFromPathname(window.location.pathname);
+  const initialRoute = parseAppRoute(window.location.pathname, BOOKS_MANIFEST);
 
   const [activeView, setActiveView] = useState<AppView>(initialRoute.view);
   const [selectedSlug, setSelectedSlug] = useState<string>(initialRoute.slug);
+  const [requestedPath, setRequestedPath] = useState<string>(initialRoute.requestedPath);
   const [bookInitialTab, setBookInitialTab] = useState<BookTab>('read');
   const [mobileLibraryOpen, setMobileLibraryOpen] = useState(false);
 
@@ -107,10 +67,18 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
+    document.title = getDocumentTitleForRoute(
+      { view: activeView, slug: selectedSlug, requestedPath },
+      BOOKS_MANIFEST
+    );
+  }, [activeView, selectedSlug, requestedPath]);
+
+  useEffect(() => {
     const onPopState = () => {
-      const next = parseRouteFromPathname(window.location.pathname);
+      const next = parseAppRoute(window.location.pathname, BOOKS_MANIFEST);
       setActiveView(next.view);
       setSelectedSlug(next.slug);
+      setRequestedPath(next.requestedPath);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -121,6 +89,7 @@ export default function App() {
     if (window.location.pathname !== targetPath) {
       window.history.pushState(null, '', targetPath);
     }
+    setRequestedPath(targetPath);
   }, []);
 
   const handleUpdateRules = (next: AlawiseRuleOptions) => {
@@ -181,7 +150,7 @@ export default function App() {
 
       <div className="flex-1 max-w-[1320px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
         <div className="flex flex-col lg:flex-row lg:items-stretch gap-8 lg:gap-10">
-          {/* Primary Reading / Verification / RAG Column */}
+          {/* Primary Reading / Verification / RAG / 404 Column */}
           <main id="content" className="flex-1 min-w-0 w-full">
             {activeView === 'home' && (
               <HomeView
@@ -235,6 +204,14 @@ export default function App() {
                 onUpdateConfig={handleUpdateRagConfig}
                 onUpdateSourceReviews={handleUpdateSourceReviews}
                 onOpenBook={(slug) => handleOpenBook(slug, 'read')}
+              />
+            )}
+
+            {activeView === 'not-found' && (
+              <NotFoundView
+                requestedPath={requestedPath}
+                onNavigate={handleNavigate}
+                onOpenFirstBook={() => handleOpenBook('el-camino-del-wise', 'read')}
               />
             )}
           </main>

@@ -1,14 +1,18 @@
 {
-  "name": "react-example",
+  "name": "alawise-static",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.2.0-beta.1",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
+    "build:ovh": "vite build && node scripts/build-ovh-package.mjs",
+    "build:rag-index": "tsx scripts/build-rag-index.ts",
+    "rag-api:start": "tsx rag-api/server.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test": "tsx --test src/utils/alawiseEngine.test.ts src/utils/ragCore.test.ts src/utils/ragEngine.test.ts src/utils/routing.test.ts rag-api/api.test.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -27,7 +31,6 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.21",
-    "esbuild": "^0.25.0",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2",

@@ -183,6 +183,11 @@ export function ManifestoView({ totalBooks, onOpenVerifier, onOpenBook }: Manife
                 <div className="font-mono">Swift/BIC: TRWIBEB1XXX</div>
                 <div>Titular: Arno Henri William Sirkia Zachari</div>
                 <div className="font-mono">IBAN: BE35 9671 4966 8437</div>
+                <div className="text-[11px] text-[#78716C] dark:text-[#9CA39C] pt-1">
+                  Enlace original de invitación Wise («Get free transfers with invitation — Click
+                  the Logo»): <em>pendiente de comprobación de URL vigente por el titular</em> (no
+                  se inventa ningún enlace en la beta estática).
+                </div>
               </div>
             </dd>
           </div>
