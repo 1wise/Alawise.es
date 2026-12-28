@@ -47,7 +47,9 @@ const STOPWORDS = new Set([
 
 const HAN_OR_KANA_RE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 const WORD_CHAR_RE = /[\p{L}\p{N}]/u;
+const COMBINING_MARK_RE = /^\p{M}/u;
 const UNICODE_TOKEN_FALLBACK_RE = /[\p{L}\p{N}]+/gu;
+const UTF8_ENCODER = new TextEncoder();
 
 type WordSegmenterLike = {
   segment(input: string): Iterable<{ segment: string; isWordLike?: boolean }>;
@@ -112,8 +114,6 @@ export function tokenizeForSearch(input: string): string[] {
       if (!seg || !WORD_CHAR_RE.test(seg)) continue;
 
       if (HAN_OR_KANA_RE.test(seg)) {
-        // Keep CJK / Kana segments (even 1-character ideographs) and also emit single Han chars
-        // for multi-char compounds when needed so both compound and character queries match.
         rawTokens.push(seg);
         const chars = Array.from(seg);
         if (chars.length > 1) {
@@ -146,30 +146,6 @@ export function countWords(text: string): number {
   const trimmed = text.trim();
   if (!trimmed) return 0;
   return trimmed.split(/\s+/).length;
-}
-
-function getTailWords(text: string, wordCount: number): string {
-  if (wordCount <= 0) return '';
-  const words = text.trim().split(/\s+/);
-  if (words.length <= wordCount) return text.trim();
-  return words.slice(words.length - wordCount).join(' ');
-}
-
-function splitLongTextByWords(text: string, maxWords: number, overlapWords: number): string[] {
-  const words = text.trim().split(/\s+/).filter(Boolean);
-  if (words.length <= maxWords) return [words.join(' ')];
-
-  const safeMax = Math.max(40, maxWords);
-  const safeOverlap = Math.max(0, Math.min(overlapWords, Math.floor(safeMax * 0.6)));
-  const step = Math.max(1, safeMax - safeOverlap);
-
-  const pieces: string[] = [];
-  for (let start = 0; start < words.length; start += step) {
-    const end = Math.min(words.length, start + safeMax);
-    pieces.push(words.slice(start, end).join(' '));
-    if (end >= words.length) break;
-  }
-  return pieces;
 }
 
 export function filterIndexableSlugs(slugs: string[]): string[] {
@@ -212,6 +188,164 @@ export interface ChunkingOptions {
   useAlawiseEdition: boolean;
 }
 
+interface WordSpan {
+  start: number;
+  end: number;
+}
+
+interface ParagraphSpan {
+  /** 1-based paragraph number */
+  paraNumber: number;
+  /** 0-based paragraph index matching extractChapters() */
+  paraIndex0: number;
+  /** Exact UTF-16 start/end into original text (trimmed of outer newlines only, never internal whitespace) */
+  start: number;
+  end: number;
+  wordCount: number;
+}
+
+/**
+ * Ensures an offset never cuts inside a UTF-16 surrogate pair or before a combining mark.
+ */
+function snapToSafeUnicodeBoundary(text: string, offset: number, direction: 'start' | 'end'): number {
+  let pos = Math.max(0, Math.min(text.length, offset));
+  if (pos === 0 || pos === text.length) return pos;
+
+  // Never land on a low surrogate (0xDC00..0xDFFF)
+  const code = text.charCodeAt(pos);
+  if (code >= 0xdc00 && code <= 0xdfff) {
+    pos = direction === 'start' ? Math.max(0, pos - 1) : Math.min(text.length, pos + 1);
+  }
+
+  // Never cut right before a combining mark (\p{M})
+  while (pos > 0 && pos < text.length && COMBINING_MARK_RE.test(text.slice(pos, pos + 2))) {
+    pos = direction === 'start' ? pos - 1 : pos + 1;
+  }
+
+  return pos;
+}
+
+/**
+ * Finds exact non-whitespace token spans [start, end) directly in a slice of the original text,
+ * preserving every space, double space, tab, newline, and decomposed Unicode sequence untouched.
+ */
+function findWordSpansInRange(text: string, rangeStart: number, rangeEnd: number): WordSpan[] {
+  const spans: WordSpan[] = [];
+  const re = /\S+/g;
+  re.lastIndex = rangeStart;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text)) !== null) {
+    if (m.index >= rangeEnd) break;
+    const wStart = m.index;
+    const wEnd = Math.min(rangeEnd, m.index + m[0].length);
+    if (wEnd > wStart) {
+      spans.push({ start: wStart, end: wEnd });
+    }
+  }
+  return spans;
+}
+
+/**
+ * Segments original text into paragraph spans split by blank lines (`\n\n+`), keeping exact
+ * UTF-16 offsets into `text` without altering any internal spaces, tabs, or single line breaks.
+ */
+function findParagraphSpans(text: string): ParagraphSpan[] {
+  const spans: ParagraphSpan[] = [];
+  const sepRe = /\n\n+/g;
+  let cursor = 0;
+  let paraIndex0 = 0;
+
+  const pushSegment = (segStart: number, segEnd: number) => {
+    // Only skip leading/trailing pure-blank boundaries if the segment is completely empty
+    const raw = text.slice(segStart, segEnd);
+    if (!/\S/.test(raw)) return;
+    // Trim leading/trailing newline characters only, preserving significant leading/trailing spaces/tabs
+    let s = segStart;
+    let e = segEnd;
+    while (s < e && text[s] === '\n') s++;
+    while (e > s && text[e - 1] === '\n') e--;
+    if (!/\S/.test(text.slice(s, e))) return;
+
+    const words = findWordSpansInRange(text, s, e);
+    if (words.length === 0) return;
+
+    spans.push({
+      paraNumber: paraIndex0 + 1,
+      paraIndex0,
+      start: snapToSafeUnicodeBoundary(text, s, 'start'),
+      end: snapToSafeUnicodeBoundary(text, e, 'end'),
+      wordCount: words.length,
+    });
+    paraIndex0++;
+  };
+
+  let match: RegExpExecArray | null;
+  while ((match = sepRe.exec(text)) !== null) {
+    pushSegment(cursor, match.index);
+    cursor = match.index + match[0].length;
+  }
+  pushSegment(cursor, text.length);
+
+  return spans;
+}
+
+/**
+ * Splits a contiguous `[rangeStart, rangeEnd)` range in `text` into contiguous word-bounded
+ * sub-ranges `[start, end)` with contiguous backward overlap directly inside `text`.
+ * Never joins words with `' '` or reconstructs text!
+ */
+function splitRangeByWordsContiguous(
+  text: string,
+  rangeStart: number,
+  rangeEnd: number,
+  maxWords: number,
+  overlapWords: number
+): { start: number; end: number; wordCount: number }[] {
+  const words = findWordSpansInRange(text, rangeStart, rangeEnd);
+  if (words.length === 0) return [];
+  if (words.length <= maxWords) {
+    return [{ start: rangeStart, end: rangeEnd, wordCount: words.length }];
+  }
+
+  const safeMax = Math.max(20, maxWords);
+  const safeOverlap = Math.max(0, Math.min(overlapWords, Math.floor(safeMax * 0.5)));
+  const step = Math.max(1, safeMax - safeOverlap);
+
+  const ranges: { start: number; end: number; wordCount: number }[] = [];
+  for (let i = 0; i < words.length; i += step) {
+    const endIdx = Math.min(words.length - 1, i + safeMax - 1);
+    const start = i === 0 ? rangeStart : snapToSafeUnicodeBoundary(text, words[i].start, 'start');
+    const end =
+      endIdx === words.length - 1
+        ? rangeEnd
+        : snapToSafeUnicodeBoundary(text, words[endIdx].end, 'end');
+    ranges.push({
+      start,
+      end,
+      wordCount: endIdx - i + 1,
+    });
+    if (endIdx >= words.length - 1) break;
+  }
+  return ranges;
+}
+
+/**
+ * Computes the contiguous backward start offset for an overlap of `overlapWords` ending at `prevEnd`,
+ * bounded below by `minStart`, directly inside `text`.
+ */
+function findContiguousOverlapStart(
+  text: string,
+  minStart: number,
+  prevEnd: number,
+  overlapWords: number
+): number | null {
+  if (overlapWords <= 0 || prevEnd <= minStart) return null;
+  const words = findWordSpansInRange(text, minStart, prevEnd);
+  if (words.length === 0) return null;
+  const idx = Math.max(0, words.length - overlapWords);
+  return snapToSafeUnicodeBoundary(text, words[idx].start, 'start');
+}
+
 function formatParagraphLocator(section: string, startPara: number, endPara: number): string {
   const range =
     startPara === endPara ? `párrafo ${startPara}` : `párrafos ${startPara}–${endPara}`;
@@ -220,9 +354,28 @@ function formatParagraphLocator(section: string, startPara: number, endPara: num
 }
 
 /**
- * Splits a book into deterministic chunks with real section + paragraph locators and
- * SHA-256 checksums of the exact original UTF-8 text.
- * Shared identically between browser RAG Studio and the backend HTTP RAG service.
+ * Computes exact UTF-8 byte offsets corresponding to `[startUtf16, endUtf16)` in `text`.
+ */
+function computeUtf8ByteOffsets(
+  text: string,
+  startUtf16: number,
+  endUtf16: number
+): { startByte: number; endByte: number } {
+  const prefixBytes = UTF8_ENCODER.encode(text.slice(0, startUtf16)).byteLength;
+  const sliceBytes = UTF8_ENCODER.encode(text.slice(startUtf16, endUtf16)).byteLength;
+  return {
+    startByte: prefixBytes,
+    endByte: prefixBytes + sliceBytes,
+  };
+}
+
+/**
+ * Splits a book into deterministic, byte-faithful chunks backed by exact contiguous ranges
+ * `[startOffset, endOffset)` directly in the original UTF-8 text:
+ * - NEVER reconstructs text with `split(/\s+/).join(' ')`
+ * - Preserves double spaces, tabs, newlines, and decomposed Unicode sequences verbatim
+ * - Keeps presentation headers strictly separate from canonical `text` and `textSha256`
+ * - Computes exact UTF-16 code-unit offsets and UTF-8 byte offsets
  */
 export function chunkBookText(
   doc: ChunkableBookInput,
@@ -234,17 +387,14 @@ export function chunkBookText(
     return [];
   }
 
-  const maxWords = Math.max(60, Math.min(1200, Math.round(config.chunkSizeWords)));
+  const maxWords = Math.max(20, Math.min(1200, Math.round(config.chunkSizeWords)));
   const overlapWords = Math.max(
     0,
     Math.min(Math.round(config.chunkOverlapWords), Math.floor(maxWords * 0.5))
   );
   const edition: 'alawise' | 'original' = config.useAlawiseEdition ? 'alawise' : 'original';
 
-  const paragraphs = text
-    .split(/\n\n+/)
-    .map((p) => p.trim())
-    .filter(Boolean);
+  const paragraphs = findParagraphSpans(text);
   if (paragraphs.length === 0) return [];
 
   const chapters = extractChapters(text);
@@ -256,162 +406,181 @@ export function chunkBookText(
   const rawUnits: {
     section: string;
     locator: string;
-    body: string;
+    startOffset: number;
+    endOffset: number;
   }[] = [];
 
   if (config.chunkStrategy === 'fixed') {
-    const pieces = splitLongTextByWords(paragraphs.join('\n\n'), maxWords, overlapWords);
-    pieces.forEach((piece, idx) => {
+    const fullStart = paragraphs[0].start;
+    const fullEnd = paragraphs[paragraphs.length - 1].end;
+    const ranges = splitRangeByWordsContiguous(text, fullStart, fullEnd, maxWords, overlapWords);
+    ranges.forEach((r, idx) => {
       rawUnits.push({
         section: `Fragmento ${idx + 1}`,
-        locator: `fragmento ${idx + 1} de ${pieces.length}`,
-        body: piece,
+        locator: `fragmento ${idx + 1} de ${ranges.length}`,
+        startOffset: r.start,
+        endOffset: r.end,
       });
     });
   } else if (config.chunkStrategy === 'sections') {
     let currentSection = 'Inicio';
-    let sectionBuffer: { paraIndex: number; text: string }[] = [];
+    let sectionBuffer: ParagraphSpan[] = [];
 
     const flushSection = () => {
       if (sectionBuffer.length === 0) return;
-      const joined = sectionBuffer.map((p) => p.text).join('\n\n');
-      const firstIdx = sectionBuffer[0].paraIndex;
-      const lastIdx = sectionBuffer[sectionBuffer.length - 1].paraIndex;
-      if (countWords(joined) <= maxWords) {
+      const sectionStart = sectionBuffer[0].start;
+      const sectionEnd = sectionBuffer[sectionBuffer.length - 1].end;
+      const totalSectionWords = sectionBuffer.reduce((acc, p) => acc + p.wordCount, 0);
+
+      if (totalSectionWords <= maxWords) {
         rawUnits.push({
           section: currentSection,
-          locator: formatParagraphLocator(currentSection, firstIdx, lastIdx),
-          body: joined,
+          locator: formatParagraphLocator(
+            currentSection,
+            sectionBuffer[0].paraNumber,
+            sectionBuffer[sectionBuffer.length - 1].paraNumber
+          ),
+          startOffset: sectionStart,
+          endOffset: sectionEnd,
         });
       } else {
-        let subParas: { paraIndex: number; text: string }[] = [];
-        let subWords = 0;
-        let overlapPrefix = '';
+        let group: ParagraphSpan[] = [];
+        let groupWords = 0;
+        let overlapStart: number | null = null;
 
-        const emitSub = () => {
-          if (subParas.length === 0) return;
-          const bodyParts = overlapPrefix
-            ? [overlapPrefix, ...subParas.map((p) => p.text)]
-            : subParas.map((p) => p.text);
-          const emitted = bodyParts.join('\n\n');
+        const emitGroup = () => {
+          if (group.length === 0) return;
+          const start = overlapStart !== null ? overlapStart : group[0].start;
+          const end = group[group.length - 1].end;
           rawUnits.push({
             section: currentSection,
             locator: formatParagraphLocator(
               currentSection,
-              subParas[0].paraIndex,
-              subParas[subParas.length - 1].paraIndex
+              group[0].paraNumber,
+              group[group.length - 1].paraNumber
             ),
-            body: emitted,
+            startOffset: start,
+            endOffset: end,
           });
-          overlapPrefix = overlapWords > 0 ? getTailWords(emitted, overlapWords) : '';
-          subParas = [];
-          subWords = 0;
+          overlapStart = findContiguousOverlapStart(text, start, end, overlapWords);
+          group = [];
+          groupWords = 0;
         };
 
-        for (const item of sectionBuffer) {
-          const pw = countWords(item.text);
-          if (pw > maxWords) {
-            emitSub();
-            overlapPrefix = '';
-            const pieces = splitLongTextByWords(item.text, maxWords, overlapWords);
-            pieces.forEach((piece, partIdx) => {
+        for (const para of sectionBuffer) {
+          if (para.wordCount > maxWords) {
+            emitGroup();
+            overlapStart = null;
+            const subRanges = splitRangeByWordsContiguous(
+              text,
+              para.start,
+              para.end,
+              maxWords,
+              overlapWords
+            );
+            subRanges.forEach((sr, partIdx) => {
               rawUnits.push({
                 section: currentSection,
                 locator:
-                  pieces.length > 1
-                    ? `${formatParagraphLocator(currentSection, item.paraIndex, item.paraIndex)} (parte ${partIdx + 1}/${pieces.length})`
-                    : formatParagraphLocator(currentSection, item.paraIndex, item.paraIndex),
-                body: piece,
+                  subRanges.length > 1
+                    ? `${formatParagraphLocator(currentSection, para.paraNumber, para.paraNumber)} (parte ${partIdx + 1}/${subRanges.length})`
+                    : formatParagraphLocator(currentSection, para.paraNumber, para.paraNumber),
+                startOffset: sr.start,
+                endOffset: sr.end,
               });
             });
             continue;
           }
-          const prefixWords = overlapPrefix ? countWords(overlapPrefix) : 0;
-          if (prefixWords + subWords + pw > maxWords && subParas.length > 0) {
-            emitSub();
+
+          const overlapWordEstimate = overlapStart !== null ? overlapWords : 0;
+          if (overlapWordEstimate + groupWords + para.wordCount > maxWords && group.length > 0) {
+            emitGroup();
           }
-          subParas.push(item);
-          subWords += pw;
+          group.push(para);
+          groupWords += para.wordCount;
         }
-        emitSub();
+        emitGroup();
       }
       sectionBuffer = [];
     };
 
-    for (let i = 0; i < paragraphs.length; i++) {
-      const anchor = chapterByPara.get(i);
+    for (const para of paragraphs) {
+      const anchor = chapterByPara.get(para.paraIndex0);
       if (anchor) {
         flushSection();
         currentSection = anchor;
       }
-      sectionBuffer.push({ paraIndex: i + 1, text: paragraphs[i] });
+      sectionBuffer.push(para);
     }
     flushSection();
   } else {
     let activeSection = 'Inicio';
     let bufferSection = 'Inicio';
-    let buffer: { paraIndex: number; text: string }[] = [];
+    let buffer: ParagraphSpan[] = [];
     let bufferWords = 0;
-    let overlapPrefix = '';
+    let overlapStart: number | null = null;
 
     const emitBuffer = () => {
       if (buffer.length === 0) return;
-      const bodyParts = overlapPrefix
-        ? [overlapPrefix, ...buffer.map((p) => p.text)]
-        : buffer.map((p) => p.text);
-      const emitted = bodyParts.join('\n\n');
+      const start = overlapStart !== null ? overlapStart : buffer[0].start;
+      const end = buffer[buffer.length - 1].end;
       rawUnits.push({
         section: bufferSection,
         locator: formatParagraphLocator(
           bufferSection,
-          buffer[0].paraIndex,
-          buffer[buffer.length - 1].paraIndex
+          buffer[0].paraNumber,
+          buffer[buffer.length - 1].paraNumber
         ),
-        body: emitted,
+        startOffset: start,
+        endOffset: end,
       });
-      overlapPrefix = overlapWords > 0 ? getTailWords(emitted, overlapWords) : '';
+      overlapStart = findContiguousOverlapStart(text, start, end, overlapWords);
       buffer = [];
       bufferWords = 0;
     };
 
-    for (let i = 0; i < paragraphs.length; i++) {
-      const anchor = chapterByPara.get(i);
+    for (const para of paragraphs) {
+      const anchor = chapterByPara.get(para.paraIndex0);
       if (anchor) {
         activeSection = anchor;
         if (buffer.length === 0) bufferSection = anchor;
       }
 
-      const para = paragraphs[i];
-      const pw = countWords(para);
-
-      if (pw > maxWords) {
+      if (para.wordCount > maxWords) {
         emitBuffer();
-        overlapPrefix = '';
-        const pieces = splitLongTextByWords(para, maxWords, overlapWords);
-        pieces.forEach((piece, partIdx) => {
+        overlapStart = null;
+        const subRanges = splitRangeByWordsContiguous(
+          text,
+          para.start,
+          para.end,
+          maxWords,
+          overlapWords
+        );
+        subRanges.forEach((sr, partIdx) => {
           rawUnits.push({
             section: activeSection,
             locator:
-              pieces.length > 1
-                ? `${formatParagraphLocator(activeSection, i + 1, i + 1)} (parte ${partIdx + 1}/${pieces.length})`
-                : formatParagraphLocator(activeSection, i + 1, i + 1),
-            body: piece,
+              subRanges.length > 1
+                ? `${formatParagraphLocator(activeSection, para.paraNumber, para.paraNumber)} (parte ${partIdx + 1}/${subRanges.length})`
+                : formatParagraphLocator(activeSection, para.paraNumber, para.paraNumber),
+            startOffset: sr.start,
+            endOffset: sr.end,
           });
         });
         bufferSection = activeSection;
         continue;
       }
 
-      const prefixWords = overlapPrefix ? countWords(overlapPrefix) : 0;
-      if (prefixWords + bufferWords + pw > maxWords && buffer.length > 0) {
+      const overlapWordEstimate = overlapStart !== null ? overlapWords : 0;
+      if (overlapWordEstimate + bufferWords + para.wordCount > maxWords && buffer.length > 0) {
         emitBuffer();
         bufferSection = activeSection;
       } else if (buffer.length === 0) {
         bufferSection = activeSection;
       }
 
-      buffer.push({ paraIndex: i + 1, text: para });
-      bufferWords += pw;
+      buffer.push(para);
+      bufferWords += para.wordCount;
     }
 
     emitBuffer();
@@ -424,11 +593,15 @@ export function chunkBookText(
   const resolvedLicense = sourceReview?.licenseLabel ?? doc.licenseLabel;
 
   return rawUnits.map((unit, idx) => {
-    const header = config.includeMetadataHeader
-      ? `[Obra: ${doc.title} | Autor: ${doc.author} | Sección: ${unit.section}]\n`
-      : '';
-    const fullText = `${header}${unit.body}`;
-    const wc = countWords(fullText);
+    const startOffset = snapToSafeUnicodeBoundary(text, unit.startOffset, 'start');
+    const endOffset = snapToSafeUnicodeBoundary(text, unit.endOffset, 'end');
+    const canonicalText = text.slice(startOffset, endOffset);
+    const { startByte, endByte } = computeUtf8ByteOffsets(text, startOffset, endOffset);
+    const wc = countWords(canonicalText);
+    const presentationHeader = config.includeMetadataHeader
+      ? `[Obra: ${doc.title} | Autor: ${doc.author} | Sección: ${unit.section}]`
+      : undefined;
+
     return {
       id: `${doc.slug}#${idx + 1}`,
       slug: doc.slug,
@@ -437,11 +610,16 @@ export function chunkBookText(
       language: doc.language,
       section: unit.section,
       locator: unit.locator,
+      startOffset,
+      endOffset,
+      startByte,
+      endByte,
       chunkIndex: idx + 1,
       totalBookChunks: total,
       edition,
-      text: fullText,
-      textSha256: sha256Hex(fullText),
+      text: canonicalText,
+      presentationHeader,
+      textSha256: sha256Hex(canonicalText),
       wordCount: wc,
       estimatedTokens: estimateTokensFromWords(wc),
       sourceUrl: resolvedSourceUrl,

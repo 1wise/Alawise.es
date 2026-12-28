@@ -286,6 +286,30 @@ components:
           enum: [verified_public_domain, verified_open_license]
         license:
           type: string
+    ExactTextRange:
+      type: object
+      additionalProperties: false
+      required: [unit, start, end, byteUnit, byteStart, byteEnd]
+      description: Rango contiguo exacto sobre el texto UTF-8 original de la edición aprobada.
+      properties:
+        unit:
+          type: string
+          const: utf16-code-units
+        start:
+          type: integer
+          minimum: 0
+        end:
+          type: integer
+          minimum: 0
+        byteUnit:
+          type: string
+          const: utf8-bytes
+        byteStart:
+          type: integer
+          minimum: 0
+        byteEnd:
+          type: integer
+          minimum: 0
     RetrieveHit:
       type: object
       additionalProperties: false
@@ -299,6 +323,7 @@ components:
         - score
         - source
         - textSha256
+        - range
       properties:
         chunkId:
           type: string
@@ -320,6 +345,8 @@ components:
         textSha256:
           type: string
           pattern: "^[a-f0-9]{64}$"
+        range:
+          $ref: "#/components/schemas/ExactTextRange"
     RetrieveResponse:
       type: object
       additionalProperties: false

@@ -52,6 +52,7 @@ import {
   verifyRagBundleJson,
 } from '../utils/ragEngine';
 import { T42PresetsPanel } from './T42PresetsPanel';
+import { LocalEditorialAssistantPanel } from './LocalEditorialAssistantPanel';
 
 interface RagStudioViewProps {
   manifest: BookManifestItem[];
@@ -1405,6 +1406,12 @@ export function RagStudioView({
           )}
         </div>
       </section>
+
+      <LocalEditorialAssistantPanel
+        chunks={chunks}
+        config={config}
+        onUpdateConfig={onUpdateConfig}
+      />
     </div>
   );
 }

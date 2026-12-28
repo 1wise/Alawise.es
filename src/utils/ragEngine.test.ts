@@ -256,7 +256,8 @@ test('chunkBookText supports paragraphs, sections, and fixed strategies with ove
   assert.equal(sectionChunks.length, 2);
   assert.ok(sectionChunks[0].section.includes('Capítulo 1'));
   assert.ok(sectionChunks[1].section.includes('Capítulo 2'));
-  assert.ok(sectionChunks[0].text.startsWith('[Obra: El Camino Del Wise'));
+  assert.ok(sectionChunks[0].presentationHeader?.startsWith('[Obra: El Camino Del Wise'));
+  assert.ok(!sectionChunks[0].text.startsWith('[Obra:'));
   assert.equal(sectionChunks[0].edition, 'alawise');
 
   const fixedChunks = chunkBookText(SAMPLE_BOOKS[0], text, {
@@ -269,6 +270,7 @@ test('chunkBookText supports paragraphs, sections, and fixed strategies with ove
 
   assert.equal(fixedChunks.length, 1);
   assert.equal(fixedChunks[0].edition, 'original');
+  assert.equal(fixedChunks[0].presentationHeader, undefined);
   assert.ok(!fixedChunks[0].text.startsWith('[Obra:'));
 });
 

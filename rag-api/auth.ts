@@ -1,12 +1,12 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import type { RagAllowedPurpose, ServiceTokenRecord } from './types';
+import type { RagAllowedPurpose, ServiceTokenRecord, ServiceTokenScope } from './types';
 import type { T42PresetId } from '../src/types/books';
 
 export interface AuthenticatedPrincipal {
   id: string;
   label: string;
-  scopes: ('rag:read')[];
+  scopes: ServiceTokenScope[];
   allowedProfiles: Set<T42PresetId>;
   allowedPurposes: Set<RagAllowedPurpose>;
   rateLimitPerMinute: number;
@@ -76,7 +76,8 @@ export class ServiceTokenAuthenticator {
 
   authenticate(
     authorizationHeader: string | undefined,
-    remoteAddress: string | undefined
+    remoteAddress: string | undefined,
+    requiredScope: ServiceTokenScope = 'rag:read'
   ): AuthCheckResult {
     if (this.allowedIps) {
       const normalized = normalizeIp(remoteAddress);
@@ -151,12 +152,12 @@ export class ServiceTokenAuthenticator {
       }
     }
 
-    if (!Array.isArray(matched.scopes) || !matched.scopes.includes('rag:read')) {
+    if (!Array.isArray(matched.scopes) || !matched.scopes.includes(requiredScope)) {
       return {
         ok: false,
         httpStatus: 403,
         code: 'INSUFFICIENT_SCOPE',
-        message: 'La credencial no dispone del permiso de lectura rag:read.',
+        message: `La credencial no dispone del permiso requerido (${requiredScope}).`,
       };
     }
 

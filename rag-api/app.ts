@@ -640,6 +640,7 @@ export function createRagApiApp(options: CreateRagApiAppOptions): express.Expres
           editionId: indexed.editionId,
           language: indexed.language,
           locator: indexed.locator,
+          range: indexed.range,
           text: indexed.text,
           score: hit.score,
           source: {

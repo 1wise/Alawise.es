@@ -7,6 +7,11 @@ export type RagAllowedPurpose =
   | 'mariane_analysis'
   | 'editorial_preview';
 
+export type ServiceTokenScope = 'rag:read' | 'editor:assist' | 'editor:write';
+
+export type LocalEditorialOperation = 'catalog' | 'contrast' | 'test_preset';
+export type LocalModelEngineKey = 'gemma' | 'deepseek' | 'gpt_oss';
+
 export const ALLOWED_PROFILE_IDS: readonly T42PresetId[] = [
   'data',
   'systems',
@@ -20,6 +25,21 @@ export const ALLOWED_PURPOSES: readonly RagAllowedPurpose[] = [
   'editorial_preview',
 ] as const;
 
+export const ALLOWED_EDITORIAL_OPERATIONS: readonly LocalEditorialOperation[] = [
+  'catalog',
+  'contrast',
+  'test_preset',
+] as const;
+
+export interface ExactTextRange {
+  unit: 'utf16-code-units';
+  start: number;
+  end: number;
+  byteUnit: 'utf8-bytes';
+  byteStart: number;
+  byteEnd: number;
+}
+
 export interface IndexedEditionMetadata {
   sourceId: string;
   editionId: string;
@@ -28,6 +48,7 @@ export interface IndexedEditionMetadata {
   translator: string | null;
   language: BookLanguage;
   edition: string;
+  extractionOrigin: 'utf8-edition' | 'html-extracted' | 'pdf-extracted';
   url: string | null;
   rightsStatus: Extract<EditionRightsStatus, 'verified_public_domain' | 'verified_open_license'>;
   license: string;
@@ -41,6 +62,7 @@ export interface IndexedApiChunk {
   language: BookLanguage;
   section: string;
   locator: string;
+  range: ExactTextRange;
   chunkIndex: number;
   totalBookChunks: number;
   text: string;
@@ -110,6 +132,7 @@ export interface RagApiHit {
   editionId: string;
   language: string;
   locator: string;
+  range: ExactTextRange;
   text: string;
   score: number;
   source: RagApiSourceCitation;
@@ -171,11 +194,74 @@ export interface ServiceTokenRecord {
   tokenSha256?: string;
   token?: string;
   label: string;
-  scopes: ('rag:read')[];
+  scopes: ServiceTokenScope[];
   allowedProfiles: T42PresetId[];
   allowedPurposes: RagAllowedPurpose[];
   revoked?: boolean;
   expiresAt?: string | null;
   rateLimitPerMinute?: number;
   maxConcurrent?: number;
+}
+
+export interface LocalModelEndpointConfig {
+  engine: LocalModelEngineKey;
+  label: string;
+  operation: LocalEditorialOperation;
+  /** Base URL including /v1 (server-only, never returned in HTTP responses or browser code) */
+  baseUrl: string;
+  /** Optional explicit model ID; if omitted, discovered via GET <baseUrl>/models */
+  modelId: string;
+}
+
+export interface EditorModelStatusItem {
+  engine: LocalModelEngineKey;
+  label: string;
+  operation: LocalEditorialOperation;
+  available: boolean;
+  status: 'online' | 'offline' | 'unconfigured';
+  modelId: string | null;
+  latencyMs: number | null;
+}
+
+export interface EditorVerifiedReference {
+  chunkId: string;
+  sourceId: string;
+  editionId: string;
+  title: string;
+  locator: string;
+  textSha256: string;
+}
+
+export interface EditorAssistDraft {
+  draftId: string;
+  status: 'draft' | 'accepted' | 'rejected';
+  operation: LocalEditorialOperation;
+  engine: LocalModelEngineKey;
+  modelId: string;
+  profile: T42PresetId;
+  corpusVersion: string;
+  createdAt: string;
+  latencyMs: number;
+  isBibliographicValidation: false;
+  verifiedReferences: EditorVerifiedReference[];
+  result: Record<string, unknown>;
+  warnings: string[];
+  decisionBy?: string;
+  decisionAt?: string;
+  revisionId?: string;
+}
+
+export interface EditorialRevisionRecord {
+  revisionId: string;
+  draftId: string;
+  operation: LocalEditorialOperation;
+  profile: T42PresetId;
+  corpusVersion: string;
+  modelId: string;
+  decision: 'accepted' | 'rejected';
+  decidedBy: string;
+  decidedAt: string;
+  note: string | null;
+  appliedMetadataOrPreset: Record<string, unknown> | null;
+  verifiedReferences: EditorVerifiedReference[];
 }

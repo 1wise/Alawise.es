@@ -387,24 +387,18 @@ export function assemblePromptWithContext(
     ]
       .filter(Boolean)
       .join(' | ');
-    let block = `[${idx + 1}] (${provenance})\n${hit.chunk.text}`;
+    const headerLine = hit.chunk.presentationHeader ? `${hit.chunk.presentationHeader}\n` : '';
+    const block = `[${idx + 1}] (${provenance})\n${headerLine}${hit.chunk.text}`;
 
     if (maxChars > 0) {
       const separatorLen = blocks.length > 0 ? 7 : 0; // "\n\n---\n\n"
       if (usedChars + separatorLen + block.length > maxChars) {
-        const remaining = maxChars - usedChars - separatorLen;
-        if (blocks.length === 0 && remaining > 120) {
-          block = `${block.slice(0, remaining - 1)}…`;
-          blocks.push(block);
-          usedChars += block.length;
-        } else {
-          omittedByBudget = hits.length - idx;
-          break;
-        }
-      } else {
-        blocks.push(block);
-        usedChars += separatorLen + block.length;
+        // Omit full passage with explicit budget notice rather than truncating a canonical quote
+        omittedByBudget += 1;
+        continue;
       }
+      blocks.push(block);
+      usedChars += separatorLen + block.length;
     } else {
       blocks.push(block);
       usedChars += block.length;
@@ -430,6 +424,8 @@ export function assemblePromptWithContext(
     '<rag_context>',
     contextBlocks
       ? `${analogyHeader}${contextBlocks}${budgetFooter}`
+      : omittedByBudget > 0
+      ? `${analogyHeader}(Ningún fragmento íntegro cabe en el presupuesto de ${maxChars} caracteres)${budgetFooter}`
       : '(Sin fragmentos recuperados para esta consulta)',
     '</rag_context>',
     '',
@@ -552,6 +548,13 @@ export function buildRagJsonl(chunks: RagChunk[], options?: ExportRightsOptions)
           author: chunk.author,
           language: chunk.language,
           section: chunk.section,
+          locator: chunk.locator ?? null,
+          presentation_header: chunk.presentationHeader ?? null,
+          start_offset_utf16: chunk.startOffset ?? null,
+          end_offset_utf16: chunk.endOffset ?? null,
+          start_byte_utf8: chunk.startByte ?? null,
+          end_byte_utf8: chunk.endByte ?? null,
+          text_sha256: chunk.textSha256 ?? null,
           chunk_index: chunk.chunkIndex,
           total_book_chunks: chunk.totalBookChunks,
           edition: chunk.edition,

@@ -2,12 +2,31 @@
   "ragUrl": "http://127.0.0.1:8787",
   "bindHost": "127.0.0.1",
   "port": 8787,
+  "editorBindHost": "127.0.0.1",
+  "editorPort": 8788,
   "indexDir": "./rag-index",
+  "revisionsFile": "./rag-index/editorial-revisions.json",
   "corpusVersion": "2026-12-28-excalibur-v1",
   "tokensFile": "/etc/alawise-rag/tokens.json",
   "allowedIps": [
     "127.0.0.1",
     "::1"
   ],
-  "requestTimeoutMs": 5000
+  "requestTimeoutMs": 5000,
+  "editorTimeoutMs": 30000,
+  "editorMaxConcurrencyPerEngine": 1,
+  "localModels": {
+    "gemma": {
+      "url": "",
+      "modelId": ""
+    },
+    "deepseek": {
+      "url": "",
+      "modelId": ""
+    },
+    "gptOss": {
+      "url": "",
+      "modelId": ""
+    }
+  }
 }

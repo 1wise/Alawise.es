@@ -10,7 +10,7 @@ const distDir = path.join(rootDir, 'dist');
 const publicDir = path.join(rootDir, 'public');
 const releaseDir = path.join(rootDir, 'release');
 
-const BASE_COMMIT_REF = 'de0c60530d9b58c7a63acdec9b1e8a333259513e';
+const BASE_COMMIT_REF = '918f386b45ac1aaf241affc6333d65a28d0a7496';
 const ALAWISE_HOSTNAMES = new Set(['alawise.es', 'www.alawise.es']);
 
 const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));

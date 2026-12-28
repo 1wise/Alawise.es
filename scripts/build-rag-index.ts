@@ -16,7 +16,7 @@ const snapshot = buildImmutableCorpusSnapshot({
   books,
 });
 
-publishImmutableCorpusSnapshot(config.indexDir, snapshot);
+const publishResult = publishImmutableCorpusSnapshot(config.indexDir, snapshot);
 
 const editionCount = Object.keys(snapshot.editions).length;
 const profileSummary = Object.fromEntries(
@@ -29,7 +29,7 @@ const profileSummary = Object.fromEntries(
 console.log(
   JSON.stringify(
     {
-      status: 'published',
+      status: publishResult.outcome,
       corpusVersion: snapshot.corpusVersion,
       retrievalMode: snapshot.retrievalMode,
       verifiedEditionsIndexed: editionCount,

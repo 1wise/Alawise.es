@@ -240,10 +240,19 @@ export interface RagChunk {
   language: BookLanguage;
   section: string;
   locator?: string;
+  /** Exact UTF-16 code-unit offsets into the original edition text */
+  startOffset?: number;
+  endOffset?: number;
+  /** Exact UTF-8 byte offsets into the original edition text */
+  startByte?: number;
+  endByte?: number;
   chunkIndex: number;
   totalBookChunks: number;
   edition: 'alawise' | 'original';
+  /** Exact canonical slice of the original edition text (never includes presentation headers) */
   text: string;
+  /** Optional display/prompt header kept strictly separate from canonical text and textSha256 */
+  presentationHeader?: string;
   textSha256?: string;
   wordCount: number;
   estimatedTokens: number;
