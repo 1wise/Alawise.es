@@ -13,7 +13,7 @@
     "::1"
   ],
   "requestTimeoutMs": 5000,
-  "editorTimeoutMs": 30000,
+  "editorTimeoutMs": 300000,
   "editorMaxConcurrencyPerEngine": 1,
   "localModels": {
     "gemma": {
@@ -28,5 +28,6 @@
       "url": "",
       "modelId": ""
     }
-  }
+  },
+  "editorStaticDir": "../dist"
 }

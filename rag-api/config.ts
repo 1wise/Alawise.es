@@ -7,6 +7,7 @@ export interface RagApiConfig {
   port: number;
   editorBindHost: string;
   editorPort: number;
+  editorStaticDir: string;
   indexDir: string;
   revisionsFile: string;
   corpusVersion: string;
@@ -29,6 +30,7 @@ interface RawJsonConfig {
   port?: unknown;
   editorBindHost?: unknown;
   editorPort?: unknown;
+  editorStaticDir?: unknown;
   indexDir?: unknown;
   revisionsFile?: unknown;
   corpusVersion?: unknown;
@@ -55,7 +57,7 @@ const DEFAULT_CONFIG = {
   tokensFile: null as string | null,
   allowedIps: ['127.0.0.1', '::1'],
   requestTimeoutMs: 5000,
-  editorTimeoutMs: 30000,
+  editorTimeoutMs: 300000,
   editorMaxConcurrencyPerEngine: 1,
 };
 
@@ -211,7 +213,7 @@ export function loadRagApiConfig(options?: {
       ? parsed.editorTimeoutMs
       : DEFAULT_CONFIG.editorTimeoutMs;
   const editorTimeoutMs =
-    Number.isInteger(rawEditorTimeout) && rawEditorTimeout >= 500 && rawEditorTimeout <= 120_000
+    Number.isInteger(rawEditorTimeout) && rawEditorTimeout >= 500 && rawEditorTimeout <= 480_000
       ? rawEditorTimeout
       : DEFAULT_CONFIG.editorTimeoutMs;
 
@@ -278,6 +280,7 @@ export function loadRagApiConfig(options?: {
     port,
     editorBindHost,
     editorPort,
+    editorStaticDir: parsed.editorStaticDir && typeof parsed.editorStaticDir === 'string' ? resolveRelativeToBase(parsed.editorStaticDir, baseDirForPaths) : path.join(rootDir, 'dist'),
     indexDir,
     revisionsFile,
     corpusVersion,

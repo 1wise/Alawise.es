@@ -95,6 +95,7 @@ test('all 4 T42 formative presets resolve every slug in manifest and preserve di
     for (const slug of preset.ragConfig.selectedSlugs) {
       assert.ok(manifestSlugs.has(slug), `Missing slug ${slug} in manifest for preset ${preset.id}`);
       assert.notEqual(slug, '1-s');
+      assert.ok(['verified_public_domain', 'verified_open_license'].includes(MANIFEST.find(b => b.slug === slug)?.rightsStatus ?? ''), `Default must be a catalogue-approved edition: ${slug}`);
     }
     for (const slug of preset.recommendedExpansionSlugs) {
       assert.ok(
@@ -148,7 +149,12 @@ test('1-s presentation page is hard-excluded from chunks, corpus presets, and bu
   const bundle = JSON.parse(bundleRaw);
   assert.ok(!bundle.config.selectedSlugs.includes('1-s'));
   assert.ok(!bundleRaw.includes('panipsys@gmail.com'));
-  assert.deepEqual(bundle.privacyPolicy.excludedSlugs, ['1-s']);
+  assert.ok(bundle.privacyPolicy.excludedSlugs.includes('1-s'));
+  const destinySlugs = ['how-to-win-games-and-influence-destiny', 'how-to-win-games-and-influence-destiny-book-ii', 'the-book-of-changes', 'the-masters-of-destiny'];
+  for (const slug of destinySlugs) {
+    assert.ok(bundle.privacyPolicy.excludedSlugs.includes(slug));
+    assert.equal(chunkBookText({slug, title: 'Fictitious protected work', author: 'Test', language: 'en'}, 'fictional text', DEFAULT_RAG_CONFIG).length, 0);
+  }
 });
 
 test('strict rights gate blocks pending_review works from textual export while keeping reference metadata', () => {

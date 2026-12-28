@@ -1,4 +1,4 @@
-# Guía de Despliegue en Excalibur — Biblioteca Estática, API RAG v1 y Asistente Editorial Local (`v1.2.0-beta.2`)
+# Guía de Despliegue en Excalibur — Biblioteca Estática, API RAG v1 y Asistente Editorial Local (`v1.2.0-beta.3`)
 
 Este documento acompaña la entrega a Enki conforme a `integracion/Maria/api-rag-excalibur.md` y `integracion/Maria/asistentes-locales-beta2.md`.
 Mantiene separación estricta en tres planos independientes:
@@ -154,7 +154,7 @@ El operador también puede definir o sobrescribir cada motor por variables de en
    - `GET /editor/v1/models` con token de Camelot → `403 FORBIDDEN`.
    - `GET /editor/v1/models` con token editorial del titular → `200 OK` con `modelId` reales y sin URLs internas.
    - Parar temporalmente los `llama-server` y repetir `POST /api/v1/rag/retrieve` → sigue respondiendo `200 OK` con cero llamadas de inferencia.
-6. Acceso desde el taller del titular: acceder por túnel SSH/WireGuard o loopback local a `/rag/` e introducir la URL local y token editorial en la sección **4 · Asistencia editorial local** (el token permanece únicamente en memoria de la pestaña y se borra al recargar o desconectar; jamás se usa `localStorage` ni `htpasswd` de Nginx).
+6. Acceso desde el taller del titular: acceder por un túnel SSH hacia el servicio editorial loopback, abrir `http://127.0.0.1:8788/rag/` en la estación de trabajo e introducir el token editorial en la sección **4 · Asistencia editorial local** (el token permanece únicamente en memoria de la pestaña y se borra al recargar o desconectar; jamás se usa `localStorage` ni `htpasswd` de Nginx).
 
 ---
 
@@ -170,3 +170,11 @@ El operador también puede definir o sobrescribir cada motor por variables de en
   - Biblioteca estática pública `dist/` compilada sin referencias a `rag-api/`, `ALAWISE_MODEL_*` ni tokens.
 - **Pendiente en Excalibur (PENDING)**:
   - Conexión contra los tres `llama-server` reales de Excalibur (`Gemma 3 12B`, `DeepSeek R1 Distill Qwen 7B`, `GPT-OSS 20B`), medición real de latencia/memoria en convivencia con el juego, verificación de firewall/red privada y smoke test end-to-end desde Camelot.
+
+
+## Beta.3 — configuración JSON y acceso del titular
+- El proceso editorial sirve `dist/` y `/editor/v1/*` desde el mismo origen loopback. Se bloquea su arranque en interfaces no loopback. No hace falta CORS, dominio público, contraseña Nginx ni URL arbitraria en el navegador. Ejemplo: `ssh -N -L 8788:127.0.0.1:8788 usuario@servidor`; usar el puerto SSH y host autorizados del operador. Abrir `http://127.0.0.1:8788/rag/`. La fachada pública no muestra el panel local y [/editor/] sigue bloqueada.
+- Configurar `editorStaticDir` como ruta absoluta de la compilación aprobada, `editorBindHost` como `127.0.0.1` y `editorTimeoutMs` (300000 ms por defecto, ajustable hasta 480000). Los tres objetos `localModels.gemma/deepseek/gptOss` usan `url` con /v1 y `modelId` opcional (descubrimiento por /v1/models). Guardar valores reales en /etc/alawise-rag/config.json, no copiar .env a dist. Las variables de entorno siguen siendo sobrescrituras opcionales, no deben duplicarse. El token se genera y almacena aparte en tokens.json (digest SHA-256), nunca en config ni Git.
+- `GET /editor/v1/chunks` (token editorial) obtiene las referencias de la versión publicada, por perfil, fuente y página. El panel usa esos IDs exactos en /assist, no los generados localmente en el navegador.
+- Los cuatro perfiles usan cuatro ediciones iniciales marcadas como verificadas en catálogo; quedan los candidatos antiguos pendientes, sin publicar sus textos. La versión de perfil pasa a v2. Generar un nuevo ID de corpus, no reutilizar uno previo. No declarar derechos verificados de nuevo únicamente por esta selección.
+- Para validar desde fuente: `npm ci`, `npm run lint`, `npm test`, `npm run build:ovh`, luego `ALAWISE_RAG_CONFIG_FILE=/etc/alawise-rag/config.json npm run build:rag-index -- <nueva-version>`. El ZIP se genera localmente con manifiesto y checksum; los ZIP históricos del repositorio son versiones anteriores. Comprobar la ruta estática y los tres motores simulados antes de activar los reales.

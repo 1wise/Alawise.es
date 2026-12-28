@@ -5,6 +5,9 @@ import { ReadOnlyCorpusIndexStore } from './indexStore';
 import { LocalLlamaServerClient } from './localModels';
 
 const config = loadRagApiConfig();
+if (!['127.0.0.1', '::1'].includes(config.editorBindHost)) {
+  throw new Error('El taller editorial debe escuchar exclusivamente en loopback; utiliza un túnel SSH.');
+}
 const store = new ReadOnlyCorpusIndexStore(config.indexDir);
 
 const effectiveEnv: NodeJS.ProcessEnv = {
@@ -29,6 +32,7 @@ const app = createEditorApiApp({
   authenticator,
   modelClient,
   revisionsFile: config.revisionsFile,
+  staticDir: config.editorStaticDir,
   requestTimeoutMs: config.editorTimeoutMs + 5000,
 });
 

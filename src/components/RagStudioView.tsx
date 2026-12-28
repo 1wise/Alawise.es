@@ -1407,11 +1407,9 @@ export function RagStudioView({
         </div>
       </section>
 
-      <LocalEditorialAssistantPanel
-        chunks={chunks}
-        config={config}
-        onUpdateConfig={onUpdateConfig}
-      />
+      {['127.0.0.1', 'localhost', '[::1]'].includes(window.location.hostname) && (
+        <LocalEditorialAssistantPanel config={config} onUpdateConfig={onUpdateConfig} />
+      )}
     </div>
   );
 }

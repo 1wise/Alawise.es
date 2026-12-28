@@ -818,7 +818,7 @@ export function verifyRagBundleJson(rawJson: string): RagBundleVerificationResul
   if (hasForbiddenChunk || hasForbiddenSource) {
     return {
       isValid: false,
-      error: 'Paquete rechazado: contiene el slug protegido /1-s/ en corpus o fuentes.',
+      error: 'Paquete rechazado: contiene fuentes protegidas (/1-s/ o serie Destiny) en corpus o fuentes.',
       warnings,
       expectedSha256: candidate.manifest?.contentSha256 ?? null,
       computedSha256: null,

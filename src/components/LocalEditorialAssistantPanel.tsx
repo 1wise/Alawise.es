@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -10,8 +10,7 @@ import {
   ShieldCheck,
   XCircle,
 } from 'lucide-react';
-import type { RagChunk, RagConfig, T42PresetId } from '../types/books';
-import { NEVER_INDEX_SLUGS } from '../utils/ragCore';
+import type { RagConfig, T42PresetId } from '../types/books';
 
 type LocalEditorialOperation = 'catalog' | 'contrast' | 'test_preset';
 type LocalModelEngineKey = 'gemma' | 'deepseek' | 'gpt_oss';
@@ -70,7 +69,6 @@ interface EditorialRevisionRecord {
 }
 
 interface LocalEditorialAssistantPanelProps {
-  chunks: RagChunk[];
   config: RagConfig;
   onUpdateConfig: (next: RagConfig) => void;
 }
@@ -128,10 +126,6 @@ const DRAFT_STATUS_LABELS: Record<EditorAssistDraft['status'], string> = {
   rejected: 'Rechazado',
 };
 
-function sanitizeBaseUrl(raw: string): string {
-  return raw.trim().replace(/\/+$/, '');
-}
-
 function formatAcceptedSuggestionNote(draft: EditorAssistDraft): string {
   const res = draft.result;
   const parts: string[] = [
@@ -161,12 +155,10 @@ function formatAcceptedSuggestionNote(draft: EditorAssistDraft): string {
 }
 
 export function LocalEditorialAssistantPanel({
-  chunks,
   config,
   onUpdateConfig,
 }: LocalEditorialAssistantPanelProps) {
   // Strictly in-memory admin session state — NEVER persisted to localStorage, sessionStorage, or cookies.
-  const [editorApiUrl, setEditorApiUrl] = useState('');
   const [editorToken, setEditorToken] = useState('');
   const [isConnected, setIsConnected] = useState(false);
   const [isConnecting, setIsConnecting] = useState(false);
@@ -181,6 +173,12 @@ export function LocalEditorialAssistantPanel({
   const [editorialQuery, setEditorialQuery] = useState(OPERATION_OPTIONS[0].defaultQuery);
   const [proposalToContrast, setProposalToContrast] = useState('');
   const [selectedChunkIds, setSelectedChunkIds] = useState<string[]>([]);
+  const [authorizedChunks, setAuthorizedChunks] = useState<{id: string; title: string; section: string}[]>([]);
+  const [sources, setSources] = useState<{id: string; title: string; count: number}[]>([]);
+  const [sourceId, setSourceId] = useState('');
+  const [offset, setOffset] = useState(0);
+  const [total, setTotal] = useState(0);
+  const [selectionLoading, setSelectionLoading] = useState(false);
   const [decisionNote, setDecisionNote] = useState('');
   const [isRunningAssist, setIsRunningAssist] = useState(false);
   const [isSubmittingDecision, setIsSubmittingDecision] = useState(false);
@@ -188,23 +186,44 @@ export function LocalEditorialAssistantPanel({
   const [currentDraft, setCurrentDraft] = useState<EditorAssistDraft | null>(null);
   const [incorporateMessage, setIncorporateMessage] = useState<string | null>(null);
 
-  // Only verified/approved, non-/1-s/ chunks are eligible for editorial assistance
-  const authorizedChunks = useMemo(
-    () =>
-      chunks.filter(
-        (c) =>
-          !NEVER_INDEX_SLUGS.has(c.slug) &&
-          c.rightsStatus !== 'pending_review' &&
-          c.rightsStatus !== 'reference_only'
-      ),
-    [chunks]
-  );
+  // Selection comes only from the published, versioned backend index.
+  useEffect(() => {
+    setAuthorizedChunks([]);
+    setSelectedChunkIds([]);
+    setTotal(0);
+    if (!isConnected || !activeCorpusVersion) return;
+    const controller = new AbortController();
+    setSelectionLoading(true);
+    setAssistError(null);
+    const params = new URLSearchParams({ profile, corpusVersion: activeCorpusVersion, offset: String(offset) });
+    if (sourceId) params.set('sourceId', sourceId);
+    void (async () => {
+      try {
+        const res = await fetch(`/editor/v1/chunks?${params}`, {
+          headers: { Authorization: `Bearer ${editorToken.trim()}`, Accept: 'application/json' },
+          cache: 'no-store', signal: controller.signal,
+        });
+        const data = await res.json();
+        if (!res.ok || data.corpusVersion !== activeCorpusVersion || data.profile !== profile || !Array.isArray(data.chunks)) {
+          throw new Error(data.error?.message ?? 'No se pudo leer el índice publicado.');
+        }
+        if (!controller.signal.aborted) {
+          setAuthorizedChunks(data.chunks);
+          setSources(data.sources ?? []);
+          setTotal(data.total ?? 0);
+        }
+      } catch (err) {
+        if (!controller.signal.aborted) setAssistError(err instanceof Error ? err.message : 'Error de índice.');
+      } finally {
+        if (!controller.signal.aborted) setSelectionLoading(false);
+      }
+    })();
+    return () => controller.abort();
+  }, [isConnected, activeCorpusVersion, profile, sourceId, offset, editorToken]);
 
   const effectiveSelectedChunkIds = useMemo(() => {
-    const validSet = new Set(authorizedChunks.map((c) => c.id));
-    const filtered = selectedChunkIds.filter((id) => validSet.has(id));
-    if (filtered.length > 0) return filtered;
-    return authorizedChunks.slice(0, 3).map((c) => c.id);
+    const validSet = new Set(authorizedChunks.map(c => c.id));
+    return selectedChunkIds.filter(id => validSet.has(id));
   }, [authorizedChunks, selectedChunkIds]);
 
   const activeOperationMeta = useMemo(
@@ -219,7 +238,7 @@ export function LocalEditorialAssistantPanel({
 
   const handleToggleChunk = (chunkId: string) => {
     setSelectedChunkIds((prev) => {
-      const base = prev.length > 0 ? prev : effectiveSelectedChunkIds;
+      const base = prev;
       if (base.includes(chunkId)) {
         return base.filter((id) => id !== chunkId);
       }
@@ -238,11 +257,10 @@ export function LocalEditorialAssistantPanel({
   };
 
   const handleConnect = async () => {
-    const base = sanitizeBaseUrl(editorApiUrl);
     const token = editorToken.trim();
-    if (!base || !token) {
+    if (!token) {
       setConnectionError(
-        'Introduce la URL del servicio privado /editor/v1 y un token editorial válido (solo se guarda en memoria de esta pestaña).'
+        'Introduce un token editorial válido (solo se guarda en memoria de esta pestaña).'
       );
       return;
     }
@@ -250,7 +268,7 @@ export function LocalEditorialAssistantPanel({
     setIsConnecting(true);
     setConnectionError(null);
     try {
-      const modelsRes = await fetch(`${base}/editor/v1/models`, {
+      const modelsRes = await fetch(`/editor/v1/models`, {
         method: 'GET',
         headers: {
           Authorization: `Bearer ${token}`,
@@ -276,10 +294,11 @@ export function LocalEditorialAssistantPanel({
 
       setModels(modelsPayload.models);
       setActiveCorpusVersion(modelsPayload.activeCorpusVersion ?? null);
+      setSourceId(''); setOffset(0);
       setIsConnected(true);
 
       // Load existing editorial revisions audit trail
-      const revRes = await fetch(`${base}/editor/v1/revisions`, {
+      const revRes = await fetch(`/editor/v1/revisions`, {
         method: 'GET',
         headers: {
           Authorization: `Bearer ${token}`,
@@ -310,6 +329,7 @@ export function LocalEditorialAssistantPanel({
 
   const handleDisconnect = () => {
     setEditorToken('');
+    setSources([]); setSourceId(''); setOffset(0); setSelectionLoading(false);
     setIsConnected(false);
     setModels([]);
     setActiveCorpusVersion(null);
@@ -327,7 +347,6 @@ export function LocalEditorialAssistantPanel({
       return;
     }
 
-    const base = sanitizeBaseUrl(editorApiUrl);
     setIsRunningAssist(true);
     setAssistError(null);
     setIncorporateMessage(null);
@@ -346,7 +365,7 @@ export function LocalEditorialAssistantPanel({
         payload.proposalToContrast = proposalToContrast.trim();
       }
 
-      const res = await fetch(`${base}/editor/v1/assist`, {
+      const res = await fetch(`/editor/v1/assist`, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${editorToken.trim()}`,
@@ -380,13 +399,12 @@ export function LocalEditorialAssistantPanel({
 
   const handleDecision = async (decision: 'accepted' | 'rejected') => {
     if (!currentDraft || !isConnected) return;
-    const base = sanitizeBaseUrl(editorApiUrl);
     setIsSubmittingDecision(true);
     setAssistError(null);
     setIncorporateMessage(null);
 
     try {
-      const res = await fetch(`${base}/editor/v1/drafts/${encodeURIComponent(currentDraft.draftId)}/decision`, {
+      const res = await fetch(`/editor/v1/drafts/${encodeURIComponent(currentDraft.draftId)}/decision`, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${editorToken.trim()}`,
@@ -497,23 +515,10 @@ export function LocalEditorialAssistantPanel({
             <p className="text-xs text-[#57534E] dark:text-[#A8A29E]">
               En el sitio estático público los modelos locales no están expuestos. La biblioteca y la
               recuperación léxica funcionan con total normalidad sin modelos. Para usar la asistencia
-              local desde el taller privado, indica la dirección local del servicio editorial y tu
+              local desde el taller privado (túnel SSH, misma página), introduce tu
               token con ámbito <code>editor:assist</code> / <code>editor:write</code>.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label className="space-y-1">
-                <span className="block text-[11px] font-medium text-[#57534E] dark:text-[#A8A29E]">
-                  URL del servicio editorial privado
-                </span>
-                <input
-                  type="url"
-                  value={editorApiUrl}
-                  onChange={(e) => setEditorApiUrl(e.target.value)}
-                  placeholder="http://127.0.0.1:8788"
-                  autoComplete="off"
-                  className="w-full px-3 py-2 text-xs font-mono rounded-md border border-[#D8D0C2] dark:border-[#2E342E] bg-white dark:bg-[#111311] text-[#1C1917] dark:text-[#ECE8DF]"
-                />
-              </label>
               <label className="space-y-1">
                 <span className="block text-[11px] font-medium text-[#57534E] dark:text-[#A8A29E]">
                   Token de sesión editorial (Bearer)
@@ -646,7 +651,7 @@ export function LocalEditorialAssistantPanel({
               </span>
               <select
                 value={profile}
-                onChange={(e) => setProfile(e.target.value as T42PresetId)}
+                onChange={(e) => { setProfile(e.target.value as T42PresetId); setSourceId(''); setOffset(0); setSources([]); setAuthorizedChunks([]); setSelectedChunkIds([]); }}
                 className="w-full px-3 py-2 text-xs rounded-md border border-[#D8D0C2] dark:border-[#2E342E] bg-white dark:bg-[#141714] text-[#1C1917] dark:text-[#ECE8DF]"
               >
                 {PROFILE_OPTIONS.map((p) => (
@@ -700,7 +705,7 @@ export function LocalEditorialAssistantPanel({
             <button
               type="button"
               onClick={() => void handleRunAssist()}
-              disabled={!isConnected || isRunningAssist || effectiveSelectedChunkIds.length === 0}
+              disabled={!isConnected || selectionLoading || isRunningAssist || effectiveSelectedChunkIds.length === 0}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-medium bg-[#1C1917] text-[#FAF8F4] hover:bg-[#292524] dark:bg-[#ECE8DF] dark:text-[#111311] dark:hover:bg-white disabled:opacity-50 transition-colors cursor-pointer"
             >
               <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -732,14 +737,24 @@ export function LocalEditorialAssistantPanel({
               Fragmentos autorizados ({effectiveSelectedChunkIds.length}/8 máx.)
             </span>
             <span className="text-[11px] font-mono text-[#78716C] dark:text-[#9CA39C]">
-              Sin /1-s/ ni pendientes
+              Sin /1-s/, Destiny ni pendientes
             </span>
           </div>
 
+          {isConnected && (
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <select aria-label="Filtrar obra del índice" value={sourceId} onChange={e => { setSourceId(e.target.value); setOffset(0); setAuthorizedChunks([]); setSelectedChunkIds([]); }} className="max-w-full p-1 border rounded">
+                <option value="">Todas las obras del perfil</option>
+                {sources.map(s => <option key={s.id} value={s.id}>{s.title} ({s.count})</option>)}
+              </select>
+              <button type="button" className="px-2 py-1 border rounded disabled:opacity-40" disabled={offset === 0 || selectionLoading} onClick={() => setOffset(n => Math.max(0, n - 40))}>Anterior</button>
+              <button type="button" className="px-2 py-1 border rounded disabled:opacity-40" disabled={offset + 40 >= total || selectionLoading} onClick={() => setOffset(n => n + 40)}>Siguiente</button>
+              <span>{selectionLoading ? 'Leyendo índice…' : `${total} fragmentos`}</span>
+            </div>
+          )}
           {authorizedChunks.length === 0 ? (
             <div className="p-4 rounded-md border border-[#E5DFD3] dark:border-[#272B27] bg-white dark:bg-[#141714] text-xs text-[#57534E] dark:text-[#A8A29E]">
-              Construye primero el índice RAG con fuentes verificadas para elegir los identificadores
-              de fragmento que el servidor leerá del índice aprobado.
+              Conecta el taller privado y selecciona un perfil con fuentes publicadas. El selector utiliza exclusivamente las referencias del índice aprobado.
             </div>
           ) : (
             <div className="max-h-60 overflow-y-auto divide-y divide-[#EFEAE0] dark:divide-[#232723] rounded-md border border-[#E5DFD3] dark:border-[#272B27] bg-white dark:bg-[#141714]">

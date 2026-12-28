@@ -1,7 +1,7 @@
 import type { T42ExpansionEntry, T42FormativePreset, T42PresetId } from '../types/books';
 
 export const T42_SCHEMA = 'alawise-openminds-t42-formative-presets-v1';
-export const T42_VERSION = '1.0.0';
+export const T42_VERSION = '1.1.0';
 export const T42_CATALOG_REF = '51cca0972cba355be4e0f5636d72736db59c723f';
 
 export const T42_RUNTIME_ROLE_POLICY = {
@@ -16,7 +16,7 @@ export const T42_RUNTIME_ROLE_POLICY = {
 
 export const T42_SOURCE_POLICY = {
   status: 'candidate_editions_require_review',
-  note: 'Cada selección es una propuesta editorial, no una declaración de licencia. Antes de exportar un corpus, verificar obra, edición/traducción, fuente, licencia y cambios. Si no hay derechos comprobados, excluir el texto del paquete y conservar solo referencia bibliográfica o una paráfrasis original no reproductiva.',
+  note: 'Las fuentes iniciales son las ediciones marcadas verificadas en el catálogo; las candidatas históricas permanecen aparte. Una etiqueta no sustituye la comprobación de derechos. Antes de publicar o exportar un corpus, verificar obra, edición/traducción, fuente, licencia y cambios. Si no hay derechos comprobados, excluir el texto del paquete y conservar solo referencia bibliográfica o una paráfrasis original no reproductiva.',
   excludeSlugs: ['1-s', 'the-psychedelic-experience'],
   neverInclude: [
     'datos de presentación personal o aportaciones',
@@ -97,10 +97,10 @@ export const T42_FORMATIVE_PRESETS: T42FormativePreset[] = [
       extraInstructions:
         'Relata en forma de pequeño expediente. Haz que el lector pueda distinguir quién vio qué, de dónde procede cada afirmación y qué falta por averiguar. Introduce términos técnicos solo cuando aclaren el problema. No conviertas una metáfora literaria en prueba. No anticipes qué documento resuelve el caso.',
       selectedSlugs: [
-        'don-quijote-de-la-mancha',
-        'midsummer-nights-dream',
-        'codigo-de-hammurabi',
-        'the-tao-of-programming',
+        'the-emperors-new-clothes',
+        'the-purloined-letter',
+        'edipo-rey-oedipus-the-king',
+        'aesop-fables',
       ],
       includeMetadataHeader: true,
       ollamaBaseModel: 'gpt-oss:20b',
@@ -182,10 +182,10 @@ export const T42_FORMATIVE_PRESETS: T42FormativePreset[] = [
       extraInstructions:
         'Construye un relato de taller o forja. Cada etapa tiene una dependencia comprobable y una condición de salida. Usa analogías artesanales para introducir estructura, estado, rollback y mantenimiento; no prometas que compilar equivale a ejecutar. No propongas pruebas destructivas ni tocar sistemas reales.',
       selectedSlugs: [
-        'the-tao-of-programming',
-        'el-camino-del-wise',
-        'kalevalan-runot',
-        'dellarte-della-guerra',
+        'der-zauberlehrling',
+        'bremen-town-musicians',
+        'fables-de-la-fontaine',
+        'aesop-fables',
       ],
       includeMetadataHeader: true,
       ollamaBaseModel: 'gpt-oss:20b',
@@ -267,10 +267,10 @@ export const T42_FORMATIVE_PRESETS: T42FormativePreset[] = [
       extraInstructions:
         'Escribe un parte de guardia. Ordena las observaciones, explica qué instrumento o fuente las produjo y deja visibles los intervalos que no tienen medición. Una alerta, una ausencia o una pausa no acreditan por sí solas presencia humana, intención o engaño. Favorece el cotejo antes de tocar una configuración.',
       selectedSlugs: [
-        'midsummer-nights-dream',
-        'don-quijote-de-la-mancha',
-        'divina-commedia',
-        'if-si',
+        'silver-blaze',
+        'through-the-looking-glass',
+        'aesop-fables',
+        'edipo-rey-oedipus-the-king',
       ],
       includeMetadataHeader: true,
       ollamaBaseModel: 'gpt-oss:20b',
@@ -325,6 +325,7 @@ export const T42_FORMATIVE_PRESETS: T42FormativePreset[] = [
     recommendedExpansionSlugs: [
       'fables-de-la-fontaine',
       'edipo-rey-oedipus-the-king',
+      'the-emperors-new-clothes',
       'aesop-fables',
     ],
     fictionalExercise:
@@ -351,10 +352,10 @@ export const T42_FORMATIVE_PRESETS: T42FormativePreset[] = [
       extraInstructions:
         'Presenta una deliberación con opciones defensivas, sus costes y la incertidumbre que queda. La mejor jugada puede ser no actuar, aislar, verificar o pedir ayuda. En un tablero ficticio, nunca solicites datos personales reales, no conviertas el riesgo en acusación, ni incluyas instrucciones de intrusión o daño. Conserva una salida segura.',
       selectedSlugs: [
-        'el-arte-de-la-guerra',
-        'codigo-de-hammurabi',
-        'el-camino-del-wise',
-        'el-principe',
+        'fables-de-la-fontaine',
+        'edipo-rey-oedipus-the-king',
+        'the-emperors-new-clothes',
+        'aesop-fables',
       ],
       includeMetadataHeader: true,
       ollamaBaseModel: 'gpt-oss:20b',
@@ -404,7 +405,7 @@ export const T42_LIBRARY_EXPANSION: T42ExpansionEntry[] = [
     title: 'The Aesop for Children (Fábulas)',
     author: 'Esopo',
     language: 'en',
-    disciplines: ['data', 'systems', 'monitor'],
+    disciplines: ['data', 'systems', 'monitor', 'penetration'],
     pedagogicalMotif:
       'El pastor y el lobo (fatiga de alertas), el haz de varas (resiliencia y cooperación), la zorra y las uvas (racionalización a posteriori).',
     editionLabel: 'Edición histórica inglesa de 1919 (solo texto) · Project Gutenberg #19994',
@@ -464,7 +465,7 @@ export const T42_LIBRARY_EXPANSION: T42ExpansionEntry[] = [
     title: "The Emperor's New Clothes (El traje nuevo del emperador)",
     author: 'Hans Christian Andersen',
     language: 'en',
-    disciplines: ['data'],
+    disciplines: ['data', 'penetration'],
     pedagogicalMotif:
       'Una afirmación repetida por muchas voces no equivale a observaciones independientes; preguntar sin miedo a la autoridad.',
     editionLabel: 'Traducción histórica inglesa H. P. Paull (1872) · Project Gutenberg #1597',

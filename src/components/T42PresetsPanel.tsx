@@ -146,8 +146,8 @@ export function T42PresetsPanel({
                 </span>
               </div>
               <span className="text-[10px] font-mono text-[#78716C] dark:text-[#9CA39C]">
-                {preset.candidateSources.length} base · +{preset.recommendedExpansionSlugs.length}{' '}
-                ampliación
+                {preset.ragConfig.selectedSlugs.length} iniciales · {preset.candidateSources.length}{' '}
+                candidatas
               </span>
             </button>
           );
@@ -204,11 +204,22 @@ export function T42PresetsPanel({
                 >
                   <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>
-                    Emulsionar +{activePreset.recommendedExpansionSlugs.length} clásicas verificadas
+                    Añadir selección aprobada
                   </span>
                 </button>
               </div>
 
+              <div className="p-2.5 rounded border border-[#E5DFD3] dark:border-[#272B27] text-xs space-y-1">
+                <strong>Selección inicial de obras (índice publicado)</strong>
+                <ul className="list-disc pl-4">
+                  {activePreset.ragConfig.selectedSlugs.map(slug => {
+                    const book = manifestBySlug.get(slug);
+                    const motif = T42_LIBRARY_EXPANSION.find(e => e.slug === slug)?.pedagogicalMotif;
+                    return <li key={slug}>{book?.title ?? slug}{motif && <span className="block text-[11px] opacity-80">{motif}</span>}</li>;
+                  })}
+                </ul>
+                <p>Las candidatas históricas siguientes requieren cotejo de edición; no se incorporan por defecto al índice privado.</p>
+              </div>
               <ul className="divide-y divide-[#E5DFD3] dark:divide-[#272B27] rounded border border-[#E5DFD3] dark:border-[#272B27] bg-white dark:bg-[#131613]">
                 {activePreset.candidateSources.map((src) => {
                   const book = manifestBySlug.get(src.slug);

@@ -14,7 +14,13 @@ import { sha256Hex } from './sha256';
  * Hard exclusion guard: presentation/contact/contributions page (`1-s`) NEVER enters
  * any RAG corpus, chunk, index, API response, or export package — even if requested explicitly.
  */
-export const NEVER_INDEX_SLUGS = new Set<string>(['1-s']);
+export const DESTINY_RIGHTS_HOLD = [
+  'how-to-win-games-and-influence-destiny',
+  'how-to-win-games-and-influence-destiny-book-ii',
+  'the-book-of-changes',
+  'the-masters-of-destiny',
+] as const;
+export const NEVER_INDEX_SLUGS = new Set<string>(['1-s', ...DESTINY_RIGHTS_HOLD]);
 
 /**
  * Compact multilingual function-word list (normalized search forms only).
@@ -736,8 +742,8 @@ export function getEffectiveSourceReview(
     return {
       slug: book.slug,
       rightsStatus: 'reference_only',
-      editionLabel: 'Página institucional y de créditos (/1-s/) — excluida de RAG',
-      licenseLabel: 'Uso informativo de presentación; excluido de exportación RAG',
+      editionLabel: book.slug === '1-s' ? 'Página institucional y de créditos (/1-s/) — excluida de RAG' : 'Serie Destiny — edición AlaWise, derechos pendientes de autorización de uso en RAG',
+      licenseLabel: book.slug === '1-s' ? 'Uso informativo de presentación; excluido de exportación RAG' : 'Obra sujeta a derechos; no autorizada para el corpus RAG',
       sourceUrl: book.sourceUrl,
       reviewedAt: null,
       changesSummary: 'Excluido permanentemente de corpus e índices RAG.',

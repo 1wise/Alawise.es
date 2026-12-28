@@ -250,7 +250,7 @@ export function buildImmutableCorpusSnapshot(
 
     profiles[preset.id] = {
       id: preset.id,
-      version: `${preset.id}-v1`,
+      version: `${preset.id}-v2`,
       discipline: preset.discipline,
       label: preset.label,
       shortName: preset.shortName,

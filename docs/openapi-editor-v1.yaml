@@ -34,6 +34,25 @@ paths:
           $ref: "#/components/responses/UnauthorizedError"
         "403":
           $ref: "#/components/responses/ForbiddenError"
+  /editor/v1/chunks:
+    get:
+      summary: Lista referencias del índice publicado por perfil y versión, no IDs locales del navegador
+      parameters:
+        - { name: profile, in: query, required: true, schema: { type: string, enum: [data, systems, monitor, penetration] } }
+        - { name: corpusVersion, in: query, schema: { type: string, default: latest } }
+        - { name: sourceId, in: query, schema: { type: string } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+      responses:
+        "200":
+          description: Perfil, versión, índice de obras y página de hasta 40 referencias (id, sourceId, title, section, language, textSha256); sin texto de fuente.
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "409":
+          $ref: "#/components/responses/CorpusConflictError"
   /editor/v1/assist:
     post:
       summary: Genera un borrador editorial validado mediante el modelo local asignado

@@ -326,7 +326,7 @@ test('API v1 acceptance: 4 disciplines, multilingual UTF-8 byte-for-byte citatio
       }[];
     };
     assert.equal(greekData.corpusVersion, 'test-2026-12-28-v1');
-    assert.equal(greekData.profileVersion, 'data-v1');
+    assert.equal(greekData.profileVersion, 'data-v2');
     assert.equal(greekData.retrievalMode, 'lexical');
     assert.equal(greekData.hits.length, 1);
     assert.equal(greekData.hits[0].sourceId, 'fict-data-greek');
@@ -1048,7 +1048,11 @@ test('Local Editorial Assistant (/editor/v1/*) with simulated Gemma, DeepSeek, a
     maxConcurrentPerEngine: 1,
   });
 
+  const testStaticRoot = path.join(tmpDir, 'test-static');
+  fs.mkdirSync(testStaticRoot, { recursive: true });
+  fs.writeFileSync(path.join(testStaticRoot, 'index.html'), '<!DOCTYPE html><title>Private workshop</title>');
   const editorApp = createEditorApiApp({
+    staticDir: testStaticRoot,
     store,
     authenticator,
     modelClient,
@@ -1092,6 +1096,22 @@ test('Local Editorial Assistant (/editor/v1/*) with simulated Gemma, DeepSeek, a
     });
     assert.equal(deniedAssist.status, 403);
 
+    // Browser and authenticated API share one origin; listed IDs are immediately usable.
+    const page = await fetch(`${editorBase}/rag/`);
+    assert.equal(page.status, 200);
+    assert.match(await page.text(), /Private workshop/);
+    const selectUrl = `${editorBase}/editor/v1/chunks?profile=data&corpusVersion=editor-test-v1`;
+    assert.equal((await fetch(selectUrl)).status, 401);
+    assert.equal((await fetch(selectUrl, { headers: { Authorization: `Bearer ${tokenCamelot}` } })).status, 403);
+    const listed = await fetch(selectUrl, { headers: { Authorization: `Bearer ${tokenEditorOwner}` } });
+    assert.equal(listed.status, 200);
+    const listPayload = await listed.json() as {corpusVersion: string; chunks: {id: string}[]; sources: {id: string}[]};
+    assert.equal(listPayload.corpusVersion, 'editor-test-v1');
+    assert.ok(listPayload.chunks.length > 0);
+    assert.ok(listPayload.chunks.some(chunk => chunk.id === 'fict-data-witnesses:001'));
+    assert.ok(!listPayload.sources.some(source => source.id === '1-s'));
+    const listedActionId = listPayload.chunks.find(chunk => chunk.id === 'fict-data-witnesses:001')!.id;
+
     // 2. GET /editor/v1/models discovers real model IDs and NEVER leaks internal URLs
     const modelsRes = await fetch(`${editorBase}/editor/v1/models`, {
       headers: { Authorization: `Bearer ${tokenEditorOwner}` },
@@ -1118,7 +1138,7 @@ test('Local Editorial Assistant (/editor/v1/*) with simulated Gemma, DeepSeek, a
       body: JSON.stringify({
         operation: 'catalog',
         profile: 'data',
-        chunkIds: ['fict-data-witnesses:001'],
+        chunkIds: [listedActionId],
         editorialQuery: 'cataloga esto',
         targetUrl: 'https://evil.example/v1',
       }),

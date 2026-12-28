@@ -34,6 +34,7 @@ export interface CreateEditorApiAppOptions {
   authenticator: ServiceTokenAuthenticator;
   modelClient: LocalLlamaServerClient;
   revisionsFile?: string;
+  staticDir?: string;
   quotaGuard?: IdentityQuotaGuard;
   requestTimeoutMs?: number;
   onAccessLog?: (event: EditorAccessLogEvent) => void;
@@ -152,7 +153,7 @@ function validateAssistBody(
       return {
         ok: false,
         code: 'FORBIDDEN_SOURCE',
-        message: 'La página /1-s/ nunca puede incluirse en el contexto editorial.',
+        message: 'La fuente protegida no puede incluirse en el contexto editorial.',
       };
     }
     if (!chunkIds.includes(cid)) chunkIds.push(cid);
@@ -329,6 +330,61 @@ export function createEditorApiApp(options: CreateEditorApiAppOptions): express.
     });
   });
 
+  // Published index is the only authority for editorial selections. No browser-generated IDs.
+  app.get('/editor/v1/chunks', requireEditorScope('editor:assist'), (req: EditorAuthedRequest, res: Response) => {
+    const profile = req.query.profile;
+    const version = req.query.corpusVersion ?? 'latest';
+    const sourceId = req.query.sourceId;
+    const offsetRaw = req.query.offset ?? '0';
+    if (typeof profile !== 'string' || !(ALLOWED_PROFILE_IDS as readonly string[]).includes(profile) ||
+        typeof version !== 'string' || !SAFE_VERSION_RE.test(version) ||
+        typeof offsetRaw !== 'string' || !/^\d{1,7}$/.test(offsetRaw) ||
+        (sourceId !== undefined && (typeof sourceId !== 'string' || !/^[a-z0-9-]{1,160}$/.test(sourceId)))) {
+      res.status(400).json({ error: { code: 'INVALID_SELECTION', message: 'Selección de índice inválida.' } });
+      return;
+    }
+    const principal = req.principal!;
+    if (principal.allowedProfiles.size && !principal.allowedProfiles.has(profile as T42PresetId)) {
+      res.status(403).json({ error: { code: 'PROFILE_FORBIDDEN', message: 'Perfil no autorizado.' } });
+      return;
+    }
+    const resolved = options.store.resolveVersion(version);
+    if (!resolved.ok) {
+      res.status(resolved.httpStatus).json({ error: { code: resolved.code, message: resolved.message } });
+      return;
+    }
+    const all = (resolved.snapshot.chunksByProfile[profile as T42PresetId] ?? []).filter(c =>
+      !NEVER_INDEX_SLUGS.has(c.sourceId) && Boolean(resolved.snapshot.editions[c.sourceId]));
+    const groups = new Map<string, typeof all>();
+    for (const c of all) {
+      const g = groups.get(c.sourceId) ?? [];
+      g.push(c);
+      groups.set(c.sourceId, g);
+    }
+    const sources = [...groups].map(([id, group]) => ({
+      id, title: resolved.snapshot.editions[id].title, count: group.length,
+      language: resolved.snapshot.editions[id].language,
+    }));
+    // Round robin between works, so the first page is not dominated by a long book.
+    const ordered = sourceId ? (groups.get(sourceId) ?? []) : [];
+    if (!sourceId) {
+      const rows = [...groups.values()];
+      for (let n = 0; n < Math.max(0, ...rows.map(g => g.length)); n++) {
+        for (const g of rows) if (g[n]) ordered.push(g[n]);
+      }
+    }
+    const offset = Number(offsetRaw);
+    const limit = 40;
+    res.json({
+      schemaVersion: '1.0', corpusVersion: resolved.corpusVersion, profile,
+      sources, total: ordered.length, offset, limit,
+      chunks: ordered.slice(offset, offset + limit).map(c => ({
+        id: c.chunkId, sourceId: c.sourceId, title: resolved.snapshot.editions[c.sourceId].title,
+        section: c.locator, language: c.language, textSha256: c.textSha256,
+      })),
+    });
+  });
+
   // 2. POST /editor/v1/assist — invoke mapped local model over verified index chunkIds
   app.post('/editor/v1/assist', requireEditorScope('editor:assist'), async (req: EditorAuthedRequest, res: Response) => {
     const start = Date.now();
@@ -352,6 +408,10 @@ export function createEditorApiApp(options: CreateEditorApiAppOptions): express.
         return;
       }
       const input = validation.value;
+      if (principal.allowedProfiles.size && !principal.allowedProfiles.has(input.profile)) {
+        res.status(403).json({ error: { code: 'PROFILE_FORBIDDEN', message: 'Perfil no autorizado.' } });
+        return;
+      }
 
       // Resolve approved immutable corpus snapshot (never trust text sent from client!)
       const resolved = options.store.resolveVersion(input.corpusVersion);
@@ -546,6 +606,14 @@ export function createEditorApiApp(options: CreateEditorApiAppOptions): express.
       revisions,
     });
   });
+
+  // Serve the compiled private workshop on the very same loopback origin.
+  // Keep all unknown API paths as JSON errors; static files never shadow routes.
+  if (options.staticDir) {
+    const root = path.resolve(options.staticDir);
+    app.get('/rag/', (_req, res) => res.sendFile(path.join(root, 'index.html')));
+    app.use(express.static(root, { dotfiles: 'deny', index: 'index.html' }));
+  }
 
   app.use((_req: Request, res: Response) => {
     res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Ruta editorial no disponible.' } });
