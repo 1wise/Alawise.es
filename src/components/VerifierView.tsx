@@ -1,3 +1,4 @@
+import { ClassicBadge } from './ClassicBadge';
 import { useMemo, useState } from 'react';
 import { CheckCheck, CheckCircle2, FileEdit, Eye, Plus, Search, Trash2 } from 'lucide-react';
 import { LANGUAGE_LABELS, loadBookDocument } from '../data/catalog';
@@ -537,6 +538,7 @@ export function VerifierView({
                       >
                         {book.title}
                       </button>
+                      <div><ClassicBadge slug={book.slug} /></div>
                       <div className="text-xs text-[#78716C] dark:text-[#9CA39C] mt-0.5">
                         {book.author} · {LANGUAGE_LABELS[book.language]} ·{' '}
                         <span className="font-mono tabular-nums">

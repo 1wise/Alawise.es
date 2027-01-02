@@ -1,3 +1,4 @@
+import editorialReferences from '../../public/catalogo-editorial.json';
 import type { T42ExpansionEntry, T42FormativePreset, T42PresetId } from '../types/books';
 
 export const T42_SCHEMA = 'alawise-openminds-t42-formative-presets-v1';
@@ -414,6 +415,7 @@ export function getT42PresetById(id: T42PresetId | null | undefined): T42Formati
  * 2 historical references (Ramon Llull & Samaniego) remain reference_only until facsimile/edition verification.
  */
 export const T42_LIBRARY_EXPANSION: T42ExpansionEntry[] = [
+  ...(editorialReferences.entries as T42ExpansionEntry[]),
   {
     id: 'la-fontaine-fables',
     slug: 'fables-de-la-fontaine',

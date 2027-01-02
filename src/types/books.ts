@@ -1,4 +1,4 @@
-export type BookLanguage = 'es' | 'en' | 'it' | 'fr' | 'la' | 'de' | 'ca' | 'el' | 'ru' | 'ar' | 'zh';
+export type BookLanguage = 'es' | 'en' | 'it' | 'fr' | 'la' | 'de' | 'ca' | 'el' | 'ru' | 'ar' | 'zh' | 'bo';
 
 export type EditionRightsStatus =
   | 'verified_public_domain'

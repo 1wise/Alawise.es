@@ -1,0 +1,83 @@
+{
+  "schema": "alawise.editorial-references.v1",
+  "version": "2027-01-02",
+  "classification": "public_metadata_only",
+  "textIncluded": false,
+  "ragTextAllowed": false,
+  "entries": [
+    {
+      "id": "bardo-thodol",
+      "slug": null,
+      "title": "Bardo Thödol · Libro tibetano de los muertos",
+      "author": "Tradición tibetana · ciclo revelado por Karma Lingpa",
+      "language": "bo",
+      "disciplines": [
+        "transversal"
+      ],
+      "pedagogicalMotif": "Lectura comparada de la tradición contemplativa y sus representaciones de la muerte, el tránsito y la transformación. No es orientación médica.",
+      "editionLabel": "Texto tradicional del siglo XIV; selección de manuscrito histórico por cotejar",
+      "sourceUrl": "https://library.bdrc.io/exhibition/bardo",
+      "secondaryUrl": "https://www.bdrc.io/access-policies/",
+      "rightsStatus": "reference_only",
+      "editorialNote": "Original clásico de dominio público; seleccionar una edición concreta marcada como Public Domain y cotejarla antes de traducir. Las versiones modernas conservan sus propios derechos."
+    },
+    {
+      "id": "jung-bardo-1935",
+      "slug": null,
+      "title": "Psychologischer Kommentar zum Bardo Thodol",
+      "author": "Carl Gustav Jung",
+      "language": "de",
+      "disciplines": [
+        "transversal"
+      ],
+      "pedagogicalMotif": "Interpretación histórica de símbolos, arquetipos y transiciones psíquicas; distinguir metáfora, hipótesis y evidencia, sin diagnóstico ni perfilamiento clínico.",
+      "editionLabel": "Original alemán, Zúrich (1935); versión inglesa R. F. C. Hull (1957), Collected Works, vol. 11",
+      "sourceUrl": "https://press.princeton.edu/books/hardcover/9780691097725/collected-works-of-c-g-jung-volume-11",
+      "secondaryUrl": "https://press.princeton.edu/resources/permissions",
+      "rightsStatus": "reference_only",
+      "editorialNote": "Original alemán en dominio público canadiense según la regla general anterior a 2022; no autorización mundial ni de traducciones. Consulta editorial internacional pendiente."
+    },
+    {
+      "id": "leary-metzner-alpert-1964",
+      "slug": null,
+      "title": "The Psychedelic Experience · A Manual Based on the Tibetan Book of the Dead",
+      "author": "Timothy Leary, Ralph Metzner y Richard Alpert (Ram Dass)",
+      "language": "en",
+      "disciplines": [
+        "transversal"
+      ],
+      "pedagogicalMotif": "Historia de las interpretaciones modernas del Bardo Thödol: comparación crítica con la tradición y Jung, sin prácticas de consumo ni indicaciones terapéuticas.",
+      "editionLabel": "University Books, 1964; Citadel Press / Kensington, edición vigente",
+      "sourceUrl": "https://www.kensingtonbooks.com/shop/the-psychedelic-experience-9780806544595/",
+      "secondaryUrl": "https://futiquetrust.com/about/",
+      "rightsStatus": "reference_only",
+      "editorialNote": "Autoría conjunta. Obra protegida; aclarar derechos con editorial y titulares. Esta ficha no autoriza ni incorpora texto, ni cambia el archivo preexistente."
+    },
+    {
+      "id": "carnegie-friends-1936",
+      "slug": null,
+      "title": "How to Win Friends and Influence People",
+      "author": "Dale Carnegie",
+      "language": "en",
+      "disciplines": [
+        "transversal",
+        "systems"
+      ],
+      "pedagogicalMotif": "Escucha activa, comunicación respetuosa, cooperación, desacuerdo constructivo y trato humano; excluir manipulación y evaluación automática de personalidad.",
+      "editionLabel": "Simon & Schuster, Nueva York, 1936 · A99796; renovación R328107 (23-12-1963)",
+      "sourceUrl": "https://library.missouri.edu/specialcollections/items/show/175",
+      "secondaryUrl": "https://www.simonandschuster.biz/p/rights-request-electronic",
+      "rightsStatus": "reference_only",
+      "editorialNote": "Original de 1936 en dominio público bajo los plazos generales canadiense y andorrano; protección estadounidense hasta finales de 2031. Revisiones y traducciones independientes; solicitar alcance internacional antes de difundir o integrar texto."
+    }
+  ],
+  "evidence": {
+    "bardo": "https://academic.oup.com/reference/62340/reference-article-abstract/554138051",
+    "jung": "https://assets.press.princeton.edu/chapters/i9395.pdf",
+    "leary": "https://www.metmuseum.org/art/collection/search/747646",
+    "carnegieRenewal": "https://www.gutenberg.org/cache/epub/11828/pg11828-images.html",
+    "canada": "https://ised-isde.canada.ca/site/canadian-intellectual-property-office/en/guide-copyright",
+    "andorra": "https://www.wipo.int/wipolex/en/legislation/details/6925",
+    "us": "https://www.copyright.gov/circs/circ06a.pdf"
+  }
+}

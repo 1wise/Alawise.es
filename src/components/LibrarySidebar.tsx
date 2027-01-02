@@ -1,3 +1,4 @@
+import { originalApproval } from '../data/classics';
 import { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { buildLibraryTree, LANGUAGE_LABELS } from '../data/catalog';
@@ -54,6 +55,7 @@ export function LibrarySidebar({
   const getBookCountMeta = (book: BookManifestItem): string => {
     const lang = LANGUAGE_LABELS[book.language] ?? book.language;
     const parts: string[] = [book.author, lang];
+    if (originalApproval(book.slug)) parts.push('Clásico aprobado');
     if (savedEdits[book.slug]) {
       parts.push('Editado');
     }
@@ -112,6 +114,8 @@ export function LibrarySidebar({
             ))}
           </div>
         )}
+
+        <a href="/catalogo-editorial.html" className="block mb-3 text-xs font-medium underline text-[#2F4A33] dark:text-[#91BC97]">Referencias editoriales · Bardo, Jung, Leary, Carnegie</a>
 
         <label htmlFor="library-search" className="sr-only">
           Buscar libro o autor

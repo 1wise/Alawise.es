@@ -1,3 +1,5 @@
+import { originalApproval } from '../data/classics';
+import { ClassicBadge } from './ClassicBadge';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
@@ -748,18 +750,21 @@ export function RagStudioView({
                 Bloquear redistribución textual de obras con derechos pendientes
               </strong>
               <span className="text-[#57534E] dark:text-[#A8A29E]">
-                En exportación, las obras sin edición verificada quedan solo como referencia
-                bibliográfica (sin copiar su texto). La página <code className="font-mono">/1-s/</code>{' '}
+                Los clásicos están aprobados para consulta local. La exportación textual se gestiona por separado.
+                En exportación, las ediciones sin verificar quedan como referencia bibliográfica (sin copiar su texto). La página <code className="font-mono">/1-s/</code>{' '}
                 está excluida siempre.
               </span>
             </span>
           </label>
           <div className="text-[11px] font-mono tabular-nums shrink-0 text-right space-y-0.5">
             <div className="text-[#2F4A33] dark:text-[#91BC97]">
-              {rightsSummary.verifiedCount} verificadas
+              {corpusBooks.filter(b=>originalApproval(b.slug)).length} clásicos aprobados (catálogo)
+            </div>
+            <div className="text-[#2F4A33] dark:text-[#91BC97]">
+              {rightsSummary.verifiedCount} ediciones verificadas (selección)
             </div>
             <div className="text-[#8A5A2B] dark:text-[#E2B27A]">
-              {rightsSummary.pendingCount} pendientes
+              {rightsSummary.pendingCount} ediciones sin exportación textual registrada (selección)
             </div>
           </div>
         </div>
@@ -834,6 +839,7 @@ export function RagStudioView({
                       <span className="block font-medium text-[#1C1917] dark:text-[#ECE8DF] truncate">
                         {book.title}
                       </span>
+                      <ClassicBadge slug={book.slug} />
                       <span className="block text-[11px] text-[#78716C] dark:text-[#9CA39C] tabular-nums">
                         {LANGUAGE_LABELS[book.language]} ·{' '}
                         {book.diagnostics.wordCount.toLocaleString('es-ES')} pal.
@@ -857,7 +863,7 @@ export function RagStudioView({
                     ) : (
                       <ShieldAlert className="w-3 h-3" aria-hidden="true" />
                     )}
-                    <span>{verified ? 'OK' : 'Rev.'}</span>
+                    <span>{verified ? 'Edición OK' : 'Permisos de exportación'}</span>
                   </button>
                 </div>
               );

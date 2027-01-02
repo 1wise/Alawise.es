@@ -1,3 +1,5 @@
+import { EditorialReferences } from './EditorialReferences';
+import { ClassicBadge } from './ClassicBadge';
 import { useState } from 'react';
 import { ArrowRight, BookOpen, FileEdit } from 'lucide-react';
 import { LANGUAGE_LABELS } from '../data/catalog';
@@ -105,6 +107,8 @@ export function HomeView({
         </div>
       </section>
 
+      <EditorialReferences />
+
       {/* Full-width 4-column archival overview strip */}
       <section
         aria-label="Resumen de la biblioteca"
@@ -205,6 +209,7 @@ export function HomeView({
                       {book.title}
                     </button>
                   </h3>
+                  <ClassicBadge slug={book.slug} />
 
                   <p className="text-sm text-[#57534E] dark:text-[#A8A29E] line-clamp-2 leading-relaxed">
                     {previewExcerpt}

@@ -1,3 +1,5 @@
+import { ClassicBadge } from './ClassicBadge';
+import { originalApproval } from '../data/classics';
 import { memo, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -394,6 +396,11 @@ export function BookWorkspace({
           <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#1C1917] dark:text-[#ECE8DF] tracking-tight">
             {doc.title}
           </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <ClassicBadge slug={doc.slug} />
+            {doc.slug === 'the-psychedelic-experience' && <a href="/catalogo-editorial.html#leary-metzner-alpert-1964" className="text-xs underline text-[#2F4A33] dark:text-[#91BC97]">Obra e interpretación histórica · derechos de edición pendientes</a>}
+            {originalApproval(doc.slug) && <a href={originalApproval(doc.slug)!.source} target="_blank" rel="noopener noreferrer" className="text-xs underline text-[#2F4A33] dark:text-[#91BC97]">Referencia histórica del original</a>}
+          </div>
           <p className="text-sm text-[#57534E] dark:text-[#A8A29E]">
             {doc.author}
             {doc.diagnostics.titleTypoFixed && (

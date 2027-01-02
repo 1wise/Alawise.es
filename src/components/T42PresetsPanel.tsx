@@ -1,3 +1,4 @@
+import { ClassicBadge } from './ClassicBadge';
 import { useState } from 'react';
 import {
   BookOpen,
@@ -218,7 +219,7 @@ export function T42PresetsPanel({
                     return <li key={slug}>{book?.title ?? slug}{motif && <span className="block text-[11px] opacity-80">{motif}</span>}</li>;
                   })}
                 </ul>
-                <p>Las candidatas históricas requieren cotejo de derechos antes de difundir sus textos; el contexto privado conserva su estado pendiente.</p>
+                <p>La obra clásica está aprobada. La edición específica debe estar verificada antes de difundir sus textos.</p>
               </div>
               <ul className="divide-y divide-[#E5DFD3] dark:divide-[#272B27] rounded border border-[#E5DFD3] dark:border-[#272B27] bg-white dark:bg-[#131613]">
                 {activePreset.candidateSources.map((src) => {
@@ -231,7 +232,7 @@ export function T42PresetsPanel({
                     <li key={src.slug} className="p-2.5 space-y-1">
                       <div className="flex items-start justify-between gap-2">
                         <span className="text-xs font-medium text-[#1C1917] dark:text-[#ECE8DF]">
-                          {book.title}
+                          {book.title}<br/><ClassicBadge slug={book.slug} />
                         </span>
                         <button
                           type="button"
@@ -248,7 +249,7 @@ export function T42PresetsPanel({
                           ) : (
                             <ShieldAlert className="w-3 h-3" aria-hidden="true" />
                           )}
-                          <span>{verified ? 'Edición verificada' : 'Pendiente revisión'}</span>
+                          <span>{verified ? 'Edición verificada' : 'Permisos de exportación'}</span>
                         </button>
                       </div>
                       <p className="text-[11px] text-[#57534E] dark:text-[#A8A29E] leading-snug">

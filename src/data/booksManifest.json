@@ -828,7 +828,10 @@
       "multilingualCautelaCount": 5,
       "existingWiseCount": 14,
       "existingAlawiseCount": 0
-    }
+    },
+    "rightsStatus": "verified_public_domain",
+    "editionLabel": "Original inglés de Edwin Arnold (1879), cotejado íntegramente con Project Gutenberg #8920; tres erratas de transcripción identificadas",
+    "licenseLabel": "Dominio público del original (Edwin Arnold, fallecido en 1904)"
   },
   {
     "slug": "the-psychedelic-experience",
